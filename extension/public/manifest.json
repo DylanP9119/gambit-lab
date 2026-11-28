@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Gambit Lab Bot Coach",
+  "version": "0.1.0",
+  "description": "Opening check for chess.com bot games only: after each of your moves, says whether it was in your Gambit Lab repertoire.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://www.chess.com/play/computer*"], "js": ["coach.js"], "run_at": "document_idle" },
+    { "matches": ["http://localhost:5173/*", "http://localhost:4173/*"], "js": ["sync.js"], "run_at": "document_idle" }
+  ]
+}

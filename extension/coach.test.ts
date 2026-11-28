@@ -1,0 +1,76 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { STARTERS } from '../src/data/starters.ts';
+import { parseGame } from '../src/game.ts';
+import { buildRepertoire, type Repertoire } from '../src/repertoire.ts';
+import { isBotGame, judge, makeBook, reviewUrl } from './coach.ts';
+
+const reps = STARTERS.map(buildRepertoire);
+const white = makeBook(reps, 'w');
+const black = makeBook(reps, 'b');
+const play = (s: string) => s.split(' ').filter(Boolean);
+
+test('the gate opens for chess.com computer games only', () => {
+  for (const ok of ['https://www.chess.com/play/computer', 'https://www.chess.com/play/computer/discover?x=1', 'https://www.chess.com/play/computer#'])
+    assert.ok(isBotGame(ok), ok);
+  for (const off of [
+    'https://www.chess.com/play/online',
+    'https://www.chess.com/game/live/123',
+    'https://www.chess.com/game/daily/123',
+    'https://www.chess.com/game/computer/123',
+    'https://www.chess.com/play/computerfoo',
+    'https://www.chess.com/analysis?url=/play/computer',
+    'http://www.chess.com/play/computer',
+    'https://chess.com.evil.example/play/computer',
+  ])
+    assert.ok(!isBotGame(off), off);
+});
+
+test('book moves, across every repertoire of your colour', () => {
+  assert.equal(judge(white, []).text, 'Coach on. Your move.');
+  assert.match(judge(white, play('e4')).text, /^Book move ✓ · /); // both White repertoires start 1.e4
+  assert.equal(judge(white, play('e4 e5')).text, 'The bot stayed in book · Italian Game');
+  assert.equal(judge(white, play('e4 c5 Nf3')).text, 'Book move ✓ · Sicilian Najdorf: English Attack'); // the other White repertoire
+  assert.equal(judge(black, play('e4')).text, 'The bot stayed in book · Caro-Kann Defence');
+  assert.equal(judge(black, play('e4 c6')).tone, 'ok');
+});
+
+test('a wrong move gets a warning and a piece-type hint, never the move', () => {
+  const v = judge(white, play('e4 e5 Nf3 Nc6 Nc3'));
+  assert.equal(v.tone, 'warn');
+  assert.equal(v.text, "Not in your opening. Use chess.com's undo and try again.");
+  assert.equal(v.hint, 'Think about a bishop move.');
+  assert.equal(judge(black, play('e4 e5')).hint, 'Think about a pawn move.');
+  for (const sans of [play('e4 e5 Nf3 Nc6 Nc3'), play('e4 e5'), play('e4 c6 d4 d5 e5 Nd7')]) {
+    const w = judge(sans.length % 2 ? white : black, sans);
+    assert.doesNotMatch(`${w.text} ${w.hint}`, /[a-h][1-8]|Bc4|Bf5/);
+  }
+});
+
+test('the coach turns off when the game leaves the opening', () => {
+  assert.equal(judge(white, play('e4 e5 Nf3 Nc6 Nc3 Nf6')).text, 'Off: you left your lines.');
+  assert.equal(judge(white, play('e4 d5')).text, 'Off: the bot left your lines.');
+  const pianissimo = play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 a4 Ba7 h3');
+  assert.match(judge(white, pianissimo).text, /end of your prepared line/);
+  assert.equal(judge(white, [...pianissimo, 'Re8']).text, 'Off: your prepared line ends here.');
+  // A 32-ply line: in book through move 15, off from move 16 on.
+  const dance = Array.from({ length: 8 }, () => play('Nf3 Nf6 Ng1 Ng8')).flat();
+  const long: Repertoire = { id: 'x', name: 'Dance', eco: '', color: 'w', ideas: '', notes: {}, lines: [{ id: 'l', name: 'l', moves: dance }] };
+  const book = makeBook([long], 'w');
+  assert.equal(judge(book, dance.slice(0, 30)).tone, 'ok');
+  assert.equal(judge(book, dance.slice(0, 31)).text, 'Off: past move 15, the opening is over.');
+});
+
+test('no repertoire, misread moves', () => {
+  assert.match(judge(makeBook([], 'b'), []).text, /No Black repertoire/);
+  assert.throws(() => judge(white, play('e4 Ke7')));
+});
+
+test('review link carries the game to Snap & Check', () => {
+  const sans = play('e4 c5 Nf3 d6 Bb5+ Nd7');
+  const url = reviewUrl('http://localhost:5173/', sans, '0-1');
+  assert.ok(url.startsWith('http://localhost:5173/#snap?pgn='));
+  const pgn = new URLSearchParams(url.split('?')[1]).get('pgn')!;
+  assert.equal(pgn, '1.e4 c5 2.Nf3 d6 3.Bb5+ Nd7 0-1');
+  assert.deepEqual(parseGame(pgn), sans);
+});

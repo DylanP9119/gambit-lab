@@ -1,0 +1,60 @@
+import { Chess } from 'chess.js';
+import { REPORT_PLIES, closestRep } from '../src/game.ts';
+import { movetext } from '../src/pgn.ts';
+import { epd, repertoireMoves, type Repertoire } from '../src/repertoire.ts';
+
+// The hard gate: chess.com computer games only. Everything else (live, daily, online, analysis) gets nothing.
+export function isBotGame(href: string): boolean {
+  const u = new URL(href);
+  return u.origin === 'https://www.chess.com' && /^\/play\/computer(\/|$)/.test(u.pathname);
+}
+
+export type Color = 'w' | 'b';
+export interface Book {
+  user: Color;
+  reps: Repertoire[];
+  moves: Map<string, Set<string>>; // EPD -> repertoire moves from there, all of the user's repertoires for this colour
+}
+
+export function makeBook(reps: Repertoire[], user: Color): Book {
+  const mine = reps.filter((r) => r.color === user);
+  const moves = new Map<string, Set<string>>();
+  for (const r of mine) for (const [k, s] of repertoireMoves(r)) moves.set(k, new Set([...(moves.get(k) ?? []), ...s]));
+  return { user, reps: mine, moves };
+}
+
+export interface Verdict {
+  tone: 'ok' | 'warn' | 'off';
+  text: string;
+  hint?: string; // piece type only, never a square
+}
+
+const PIECE: Record<string, string> = { N: 'a knight move', B: 'a bishop move', R: 'a rook move', Q: 'a queen move', K: 'a king move', O: 'castling' };
+
+// Judges the moves so far. It only speaks about a move after it was played and never names a move to play.
+// Throws on an illegal move (a misread move list).
+export function judge(book: Book, sans: string[]): Verdict {
+  const side = book.user === 'w' ? 'White' : 'Black';
+  if (!book.reps.length) return { tone: 'off', text: `No ${side} repertoire yet. Open Gambit Lab once so the coach can load your lines.` };
+  const c = new Chess();
+  const yours = (ply: number) => ply % 2 === (book.user === 'w' ? 0 : 1);
+  for (let i = 0; i < sans.length; i++) {
+    if (i >= REPORT_PLIES) return { tone: 'off', text: 'Off: past move 15, the opening is over.' };
+    const known = book.moves.get(epd(c.fen()));
+    const san = c.move(sans[i]).san;
+    if (known?.has(san)) continue;
+    if (!known) return { tone: 'off', text: 'Off: your prepared line ends here.' };
+    if (!yours(i)) return { tone: 'off', text: 'Off: the bot left your lines.' };
+    if (i < sans.length - 1) return { tone: 'off', text: 'Off: you left your lines.' };
+    const hint = `Think about ${[...new Set([...known].map((m) => PIECE[m[0]] ?? 'a pawn move'))].join(' or ')}.`;
+    return { tone: 'warn', text: "Not in your opening. Use chess.com's undo and try again.", hint };
+  }
+  if (!sans.length) return { tone: 'ok', text: book.user === 'w' ? 'Coach on. Your move.' : "Coach on. Waiting for the bot's first move." };
+  // Repertoire name only: line names can spell out later moves.
+  const name = closestRep(book.reps, sans)!.name;
+  const text = yours(sans.length - 1) ? `Book move ✓ · ${name}` : `The bot stayed in book · ${name}`;
+  return book.moves.has(epd(c.fen())) ? { tone: 'ok', text } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
+}
+
+export const reviewUrl = (labUrl: string, sans: string[], result: string) =>
+  `${labUrl}#snap?pgn=${encodeURIComponent(`${movetext(sans)} ${result}`.trim())}`;

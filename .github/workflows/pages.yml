@@ -1,0 +1,41 @@
+# Builds the site and publishes it to GitHub Pages on every push to main.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci # its postinstall copies the Stockfish builds into public/
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_LITE_ONLY: '1'
+      # Pages allows at most 100 MB per file and the full engine is 99 MB: ship only the 2 MB lite builds.
+      - run: rm dist/stockfish/stockfish-19.* dist/stockfish/stockfish-19-single.* dist/_headers
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
