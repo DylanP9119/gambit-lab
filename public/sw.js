@@ -1,9 +1,9 @@
 // Offline support: the page and its files come from the cache when there's no network.
 // Opening books, chess.com and lichess lookups always go to the network (they need it anyway).
-const CACHE = 'gambit-lab-v5'; // bump to drop old caches
+const CACHE = 'gambit-lab-v6'; // bump to drop old caches
 
-// Hosts like GitHub Pages can't send these headers, so the worker adds them to the page. They unlock the
-// multi-threaded engine from the second visit on, once this worker controls the page.
+// Hosts like GitHub Pages can't send these headers, so the worker adds them to the page and its own files (the
+// engine's worker script needs them too). They unlock the multi-threaded engine from the second visit on.
 function isolate(res) {
   if (!res) return res;
   const headers = new Headers(res.headers);
@@ -56,5 +56,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // Built files have hashed names and the engine never changes: cache first.
-  e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => (put(req, res.clone()), res))));
+  const own = url.origin === location.origin;
+  e.respondWith(
+    caches
+      .match(req, { ignoreVary: true })
+      .then((hit) => hit || fetch(req).then((res) => (put(req, res.clone()), res)))
+      .then((res) => (own ? isolate(res) : res)),
+  );
 });
