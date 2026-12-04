@@ -1,5 +1,5 @@
 {
-  "name": "Gambit Lab",
+  "name": "Gambit Lab: Chess Opening Trainer",
   "short_name": "Gambit Lab",
   "description": "Chess opening trainer with Stockfish analysis.",
   "start_url": "./#drill",
