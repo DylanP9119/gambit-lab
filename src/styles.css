@@ -34,7 +34,7 @@ a { color: var(--lime); }
 .brand span { font-family: var(--head); font-weight: 700; font-size: 19px; }
 .modes { display: flex; gap: 8px; }
 .pill { text-decoration: none; padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; border: 1px solid var(--border-2); color: var(--muted); }
-.top-side { display: flex; align-items: center; gap: 12px; }
+.top-side { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .btn.sound { padding: 8px 12px; font-size: 13px; }
 .pill.active { background: var(--lime); border-color: var(--lime); color: var(--bg); }
 
@@ -297,3 +297,5 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .rep-select .rep-filter { width: 12em; min-width: 0; }
 .possible { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
 .possible li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bot-start { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bot-start .btn { padding: 6px 12px; }

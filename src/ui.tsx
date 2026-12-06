@@ -74,6 +74,7 @@ export function Header({ mode }: { mode: Mode }) {
         ))}
       </nav>
       <div className="top-side">
+        <span id="header-actions" className="header-actions" />
         <SoundToggle />
       </div>
     </header>

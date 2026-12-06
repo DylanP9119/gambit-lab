@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Chess } from 'chess.js';
 import type { Api } from 'chessground/api';
 import type { Config } from 'chessground/config';
@@ -57,6 +58,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const [phase, setPhase] = useState<'play' | 'miss' | 'done' | 'free'>('play');
   const [extra, setExtra] = useState<string[]>([]); // moves played on against the bot after the line
   const [fromStart, setFromStart] = useState(false); // a bot game from move 1 instead of after the line
+  const [botSide, setBotSide] = useState<'w' | 'b'>(rep.color); // your colour in a game from move 1
+  const [slot, setSlot] = useState<HTMLElement | null>(null); // the header's top-right corner, for the bot buttons
+  useEffect(() => setSlot(document.getElementById('header-actions')), []);
   const [botSearch, setBotSearch] = useState<string | null>(null); // position the bot asked the engine about
   const [botScore, setBotScore] = useState<Score | undefined>(); // White-relative, for the eval bar while you think
   const [mistakes, setMistakes] = useState(0);
@@ -69,7 +73,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const talk = (ev: GamboEvent) => setSay((last) => gamboSays(ev, last));
 
   const line = rep.lines.find((l) => l.id === lineId) ?? rep.lines[0];
-  const user = rep.color;
+  const user = phase === 'free' && fromStart ? botSide : rep.color;
   const userTurn = (p: number) => (p % 2 === 0) === (user === 'w');
 
   // Position after each ply, with the move that led there.
@@ -294,7 +298,8 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     setBotSearch(null);
     setExtra((x) => x.slice(0, Math.max(0, x.length - theirs)));
   }
-  function playBot() {
+  function playBot(side: 'w' | 'b') {
+    setBotSide(side);
     setExtra([]);
     setBotSearch(null);
     setBotScore(undefined);
@@ -307,6 +312,19 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
 
   return (
     <main className="main">
+      {slot &&
+        createPortal(
+          <span className="bot-start" role="group" aria-label="Play the bot from move 1">
+            <span className="muted small">Play the bot as</span>
+            <button type="button" className="btn primary small" onClick={() => playBot('w')}>
+              White
+            </button>
+            <button type="button" className="btn primary small" onClick={() => playBot('b')}>
+              Black
+            </button>
+          </span>,
+          slot,
+        )}
       <section className="left">
         <div className="titlebar">
           <div className="titles">
@@ -316,9 +334,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             <h1>{line.name}</h1>
           </div>
           <div className="title-side">
-            <button type="button" className="btn primary" onClick={playBot}>
-              Play the bot from move 1
-            </button>
             <RepSelect data={data} actions={actions} />
             {rep.lines.length > 1 && (
               <select className="select" value={line.id} onChange={(e) => start(e.target.value)} aria-label="Line">
