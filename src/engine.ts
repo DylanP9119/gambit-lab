@@ -25,7 +25,8 @@ export type Engine = ReturnType<typeof createEngine>;
 // it fits in a phone's memory. The latest search request wins.
 export function createEngine(onUpdate: (s: EngineState) => void) {
   const threaded = self.crossOriginIsolated;
-  const threads = threaded ? Math.max(1, navigator.hardwareConcurrency - 1) : 1;
+  // Half the cores: about half the heat and fan noise, for a second or two more per search.
+  const threads = threaded ? Math.max(1, Math.floor(navigator.hardwareConcurrency / 2)) : 1;
   // shortcut: touch screen = phone; tablets get lite too. VITE_LITE_ONLY=1 builds (GitHub Pages) ship only the lite engine.
   const lite = import.meta.env.VITE_LITE_ONLY === '1' || matchMedia('(pointer: coarse)').matches;
   const file = `stockfish-19${lite ? '-lite' : ''}${threaded ? '' : '-single'}.js`;
