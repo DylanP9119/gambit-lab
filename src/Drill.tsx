@@ -9,7 +9,9 @@ import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { BOT_DEPTH, pickBookMove, pickEngineMove } from './bot.ts';
 import { fetchMasters } from './masters.ts';
 import { movetext } from './pgn.ts';
-import { explainMove } from './mistakes.ts';
+import { explainMove, hangs } from './mistakes.ts';
+import { gamboSays, type GamboEvent } from './gambo.ts';
+import { Gambo } from './Gambo.tsx';
 import type { Data, Actions } from './store.ts';
 import { moveSfx, sfx } from './sound.ts';
 import { Confetti, EnginePanel, EngineLines, EvalBar, MoveList, dests, engineStatus, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
@@ -63,6 +65,8 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const [flipped, setFlipped] = useState(false);
   const [flash, setFlash] = useState<'' | 'flash' | 'glow'>('');
   const cgApi = useRef<Api | null>(null);
+  const [say, setSay] = useState(() => gamboSays('start'));
+  const talk = (ev: GamboEvent) => setSay((last) => gamboSays(ev, last));
 
   const line = rep.lines.find((l) => l.id === lineId) ?? rep.lines[0];
   const user = rep.color;
@@ -98,6 +102,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   useEffect(() => {
     if (phase !== 'play') return;
     if (ply >= n) {
+      talk(mistakes ? 'done' : rep.folder ? 'trap' : 'perfect');
       if (mistakes === 0) sfx('perfect');
       setPhase('done');
       return;
@@ -131,7 +136,15 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [botTurn, free.fen]);
 
+  // Gambo calls the result when the game played on is over.
+  useEffect(() => {
+    if (phase !== 'free' || !free.chess.isGameOver()) return;
+    talk(free.chess.isCheckmate() ? (free.chess.turn() === user ? 'lose' : 'win') : 'draw');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, free.fen]);
+
   function start(id: string) {
+    talk('start');
     setExtra([]);
     setBotSearch(null);
     setBotScore(undefined);
@@ -172,6 +185,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     if (m.san === book) {
       actions.tally(rep.id, true);
       setGood({ label: moveLabel(ply, m.san), note: noteFor(rep, fen, m.san) });
+      talk((hangs(fen, m.san)?.gain ?? 0) >= 2 ? 'sac' : 'book');
       sfx('good');
       pulse('glow');
       setPly(ply + 1);
@@ -193,6 +207,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
       fenAfter: c.fen(),
     });
     setPhase('miss');
+    talk('miss');
     sfx('miss');
     pulse('flash');
   }
@@ -328,6 +343,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
       </section>
 
       <aside className="right">
+        <Gambo says={say} />
         {phase === 'miss' && miss && (
           <div className="card miss" role="alert">
             <div className="card-head">
@@ -370,7 +386,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
               </p>
             )}
             <div className="controls">
-              <button type="button" className="btn primary" onClick={() => setPhase('free')}>
+              <button type="button" className="btn primary" onClick={() => { setPhase('free'); talk('free'); }}>
                 Keep playing vs a 1500 bot
               </button>
               {next && (
