@@ -29,7 +29,7 @@ Re-check the policy if it changes.
 Gambit Lab hosted somewhere other than localhost:5173 or :4173? Add its address to the `sync.js` entry in
 `public/manifest.json` and rebuild.
 
-## Hard rules (don't remove)
+## Rules it follows
 
 - The content script matches only `https://www.chess.com/play/computer*`, and `isBotGame` in `coach.ts` re-checks the URL
   on every page update (chess.com changes pages without reloading). Anywhere else the panel shows
