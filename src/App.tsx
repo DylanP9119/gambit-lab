@@ -58,7 +58,7 @@ export function App() {
 
   return (
     <div className="page">
-      <Header mode={mode} />
+      <Header mode={mode} onHome={() => data && actions.selectRep('')} />
       {error && (
         <p className="error page-error" role="alert">
           {error}

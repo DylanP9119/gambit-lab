@@ -59,10 +59,11 @@ export function Logo() {
   );
 }
 
-export function Header({ mode }: { mode: Mode }) {
+export function Header({ mode, onHome }: { mode: Mode; onHome: () => void }) {
   return (
     <header className="top">
-      <a className="brand" href="#drill">
+      {/* Home: the Drill screen with no opening picked, so you choose one from the menu. */}
+      <a className="brand" href="#drill" onClick={onHome}>
         <Logo />
         <span>Gambit Lab</span>
       </a>
