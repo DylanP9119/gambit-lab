@@ -2,7 +2,6 @@ import { openDB } from 'idb';
 import { useEffect, useRef, useState } from 'react';
 import { STARTERS } from './data/starters.ts';
 import { buildRepertoire, type Repertoire } from './repertoire.ts';
-import { bumpStreak, review, quality, type Card, type Streak } from './srs.ts';
 import type { Template } from './vision.ts';
 
 export interface Stats {
@@ -13,9 +12,7 @@ export interface Stats {
 
 export interface Data {
   repertoires: Repertoire[];
-  cards: Record<string, Card>;
   stats: Record<string, Stats>;
-  streak?: Streak;
   repId: string; // selected repertoire
 }
 
@@ -55,10 +52,9 @@ async function load(): Promise<Data> {
   // Your own repertoires first, then the trap folder, then the gambits, most played first.
   const order = (r: Repertoire) => r.rank ?? (r.folder ? 0.5 : 0);
   const repertoires: Repertoire[] = (await d.getAll('repertoires')).sort((a: Repertoire, b: Repertoire) => order(a) - order(b));
-  const cards = Object.fromEntries((await d.getAll('cards')).map((c: Card) => [c.lineId, c]));
   const stats = Object.fromEntries((await d.getAll('stats')).map((s: Stats) => [s.repId, s]));
   const repId: string = (await d.get('meta', 'repId')) ?? repertoires[0]?.id ?? '';
-  return { repertoires, cards, stats, streak: await d.get('meta', 'streak'), repId };
+  return { repertoires, stats, repId };
 }
 
 // App data held in React state and written through to IndexedDB.
@@ -104,17 +100,6 @@ export function useData() {
       const s = d0.stats[repId] ?? { repId, right: 0, wrong: 0 };
       const next = { ...s, right: s.right + (right ? 1 : 0), wrong: s.wrong + (right ? 0 : 1) };
       write({ ...d0, stats: { ...d0.stats, [repId]: next } }, (d) => d.put('stats', next));
-    },
-    // A finished line: schedule it and extend the streak.
-    finishLine(lineId: string, mistakes: number) {
-      const d0 = ref.current!;
-      const now = new Date();
-      const card = review(d0.cards[lineId], lineId, quality(mistakes), now.getTime());
-      const streak = bumpStreak(d0.streak, now);
-      write({ ...d0, cards: { ...d0.cards, [lineId]: card }, streak }, async (d) => {
-        await d.put('cards', card);
-        await d.put('meta', streak, 'streak');
-      });
     },
   };
 

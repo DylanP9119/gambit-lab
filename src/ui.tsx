@@ -59,7 +59,7 @@ export function Logo() {
   );
 }
 
-export function Header({ mode, streak }: { mode: Mode; streak: number }) {
+export function Header({ mode }: { mode: Mode }) {
   return (
     <header className="top">
       <a className="brand" href="#drill">
@@ -75,7 +75,6 @@ export function Header({ mode, streak }: { mode: Mode; streak: number }) {
       </nav>
       <div className="top-side">
         <SoundToggle />
-        <span className="mono streak">{streak} day streak</span>
       </div>
     </header>
   );

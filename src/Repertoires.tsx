@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { parsePgn, movetext } from './pgn.ts';
-import { addLine, type Repertoire } from './repertoire.ts';
-import { dueCount } from './srs.ts';
+import { addLine, isOwn, type Repertoire } from './repertoire.ts';
 import type { Data, Actions } from './store.ts';
 import { sideName } from './ui.tsx';
 
 export function Repertoires({ data, actions }: { data: Data; actions: Actions }) {
   const rep = data.repertoires.find((r) => r.id === data.repId);
-  const now = Date.now();
+  const [filter, setFilter] = useState('');
+  const folders = [...new Set(data.repertoires.flatMap((r) => r.folder ?? []))];
+  const gambits = data.repertoires.filter((r) => r.rank);
+  const matches = gambits.filter((r) => r.name.toLowerCase().includes(filter.trim().toLowerCase()));
+  const shownGambits = matches.slice(0, 60);
 
   function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,49 +36,15 @@ export function Repertoires({ data, actions }: { data: Data; actions: Actions })
       <section className="left">
         <div className="titlebar">
           <div className="titles">
-            <span className="kicker">{data.repertoires.length} REPERTOIRES · SAVED IN THIS BROWSER</span>
+            <span className="kicker">SAVED IN THIS BROWSER</span>
             <h1>Repertoires</h1>
           </div>
         </div>
 
+        <span className="section-title">Your repertoires</span>
         <div className="rep-grid">
-          {data.repertoires.map((r) => {
-            const s = data.stats[r.id];
-            const acc = s && s.right + s.wrong ? `${Math.round((100 * s.right) / (s.right + s.wrong))}% accuracy` : 'not drilled yet';
-            return (
-              <div key={r.id} className={`panel rep-card ${r.id === data.repId ? 'selected' : ''}`}>
-                <span className="kicker">
-                  {r.eco || '—'} · YOU PLAY {sideName(r.color).toUpperCase()}
-                  {r.folder && ` · ${r.folder.toUpperCase()}`}
-                  {r.rank && ` · GAMBIT #${r.rank} · ${(r.games ?? 0).toLocaleString()} MASTER GAMES`}
-                </span>
-                <span className="panel-title">{r.name}</span>
-                <span className="muted small">
-                  {r.lines.length} lines · {dueCount(r.lines, data.cards, now)} due · {acc}
-                </span>
-                <div className="controls">
-                  <a className="btn primary" href="#drill" onClick={() => actions.selectRep(r.id)}>
-                    Drill
-                  </a>
-                  <a className="btn" href="#explore" onClick={() => actions.selectRep(r.id)}>
-                    Explore
-                  </a>
-                  <button type="button" className="btn" onClick={() => actions.selectRep(r.id)} disabled={r.id === data.repId}>
-                    {r.id === data.repId ? 'Editing' : 'Edit'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn ghost"
-                    onClick={() => confirm(`Delete “${r.name}” and its ${r.lines.length} lines? This can't be undone.`) && actions.deleteRep(r.id)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {data.repertoires.filter(isOwn).map((r) => <RepCard key={r.id} r={r} data={data} actions={actions} />)}
         </div>
-
         <form className="panel" onSubmit={create}>
           <span className="panel-title">New repertoire</span>
           <div className="form-row">
@@ -99,6 +68,24 @@ export function Repertoires({ data, actions }: { data: Data; actions: Actions })
             </button>
           </div>
         </form>
+
+        {folders.map((f) => (
+          <details key={f} className="rep-group" open>
+            <summary className="section-title">{f}</summary>
+            <div className="rep-grid">
+              {data.repertoires.filter((r) => r.folder === f).map((r) => <RepCard key={r.id} r={r} data={data} actions={actions} />)}
+            </div>
+          </details>
+        ))}
+
+        <details className="rep-group">
+          <summary className="section-title">{gambits.length} gambits, most played first</summary>
+          <input className="rep-filter" placeholder="Filter gambits, e.g. King's Gambit" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter gambits" />
+          <div className="rep-grid">
+            {shownGambits.map((r) => <RepCard key={r.id} r={r} data={data} actions={actions} />)}
+          </div>
+          {shownGambits.length < matches.length && <p className="muted small">Showing the first {shownGambits.length} of {matches.length}. Type to narrow it down.</p>}
+        </details>
       </section>
 
       <aside className="right">{rep ? <RepDetail key={rep.id} rep={rep} data={data} actions={actions} /> : <p className="muted">No repertoire selected.</p>}</aside>
@@ -149,13 +136,11 @@ function RepDetail({ rep, data, actions }: { rep: Repertoire; data: Data; action
         </div>
         {rep.lines.length === 0 && <p className="muted">No lines yet. Import a PGN below, or play moves in the Explore tree and press “Add line”.</p>}
         {rep.lines.map((l) => {
-          const card = data.cards[l.id];
           return (
             <div key={l.id} className="line-item">
               <div className="line-text">
                 <span>{l.name}</span>
                 <span className="mono muted small">{movetext(l.moves)}</span>
-                <span className="muted small">{card ? `next review ${new Date(card.due).toLocaleDateString()}` : 'new'}</span>
               </div>
               <button type="button" className="btn ghost small-btn" onClick={() => removeLine(l.id, l.name)} aria-label={`Remove ${l.name}`}>
                 Remove
@@ -184,5 +169,40 @@ function RepDetail({ rep, data, actions }: { rep: Repertoire; data: Data; action
         )}
       </div>
     </>
+  );
+}
+
+function RepCard({ r, data, actions }: { r: Repertoire; data: Data; actions: Actions }) {
+  const s = data.stats[r.id];
+  const acc = s && s.right + s.wrong ? `${Math.round((100 * s.right) / (s.right + s.wrong))}% accuracy` : 'not drilled yet';
+  return (
+    <div key={r.id} className={`panel rep-card ${r.id === data.repId ? 'selected' : ''}`}>
+      <span className="kicker">
+        {r.eco || '—'} · YOU PLAY {sideName(r.color).toUpperCase()}
+        {r.rank && ` · GAMBIT #${r.rank} · ${(r.games ?? 0).toLocaleString()} MASTER GAMES`}
+      </span>
+      <span className="panel-title">{r.name}</span>
+      <span className="muted small">
+        {r.lines.length} lines · {acc}
+      </span>
+      <div className="controls">
+        <a className="btn primary" href="#drill" onClick={() => actions.selectRep(r.id)}>
+          Drill
+        </a>
+        <a className="btn" href="#explore" onClick={() => actions.selectRep(r.id)}>
+          Explore
+        </a>
+        <button type="button" className="btn" onClick={() => actions.selectRep(r.id)} disabled={r.id === data.repId}>
+          {r.id === data.repId ? 'Editing' : 'Edit'}
+        </button>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => confirm(`Delete “${r.name}” and its ${r.lines.length} lines? This can't be undone.`) && actions.deleteRep(r.id)}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
   );
 }

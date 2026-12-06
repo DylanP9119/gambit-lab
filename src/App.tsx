@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { createEngine, type Engine, type EngineState } from './engine.ts';
 import { useData } from './store.ts';
 import { isOwn } from './repertoire.ts';
-import { currentStreak } from './srs.ts';
 import { Header, MODES, type Mode } from './ui.tsx';
 import { Analysis } from './Analysis.tsx';
 import { Drill } from './Drill.tsx';
@@ -58,7 +57,7 @@ export function App() {
 
   return (
     <div className="page">
-      <Header mode={mode} streak={data ? currentStreak(data.streak, new Date()) : 0} />
+      <Header mode={mode} />
       {error && (
         <p className="error page-error" role="alert">
           {error}

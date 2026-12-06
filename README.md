@@ -8,7 +8,7 @@ Works offline, and you can add it to your phone's home screen like an app.
 
 ## Features
 
-- **Drill**: the app plays your opponent's moves and you find yours from memory. Wrong moves show the book move, how much the evaluation drops, and why. Lines you get wrong come back sooner (spaced repetition).
+- **Drill**: the app plays your opponent's moves and you find yours from memory. Wrong moves show the book move, how much the evaluation drops, and why. When a line ends you can keep playing against a bot of about 1500 that follows master games, then plays on its own.
 - **Gambits and traps**: over 600 gambits ordered by popularity, plus a "Traps for beginners" folder (Fried Liver, Légal's Mate, Elephant Trap, Stafford and more).
 - **Explore tree**: browse openings with move popularity and win rates from the Lichess masters database.
 - **My games**: enter a chess.com username to see your win rate for each opening you play, and which ones need work.

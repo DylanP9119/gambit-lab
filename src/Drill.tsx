@@ -4,9 +4,11 @@ import type { Api } from 'chessground/api';
 import type { Config } from 'chessground/config';
 import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
-import { forWhite, formatScore, type PvLine, type Score } from './uci.ts';
+import { forWhite, formatScore, uciToMove, type PvLine, type Score } from './uci.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
-import { pickNext, dueCount } from './srs.ts';
+import { BOT_DEPTH, pickBookMove, pickEngineMove } from './bot.ts';
+import { fetchMasters } from './masters.ts';
+import { movetext } from './pgn.ts';
 import { explainMove } from './mistakes.ts';
 import type { Data, Actions } from './store.ts';
 import { moveSfx, sfx } from './sound.ts';
@@ -49,11 +51,12 @@ export function Drill(props: EngineProps & { data: Data; actions: Actions; start
 }
 
 function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps & { data: Data; actions: Actions; rep: Repertoire; startLine?: string | null }) {
-  const [lineId, setLineId] = useState(() =>
-    startLine && rep.lines.some((l) => l.id === startLine) ? startLine : pickNext(rep.lines, data.cards, Date.now())!.line.id,
-  );
+  const [lineId, setLineId] = useState(() => (startLine && rep.lines.some((l) => l.id === startLine) ? startLine : rep.lines[0].id));
   const [ply, setPly] = useState(0);
-  const [phase, setPhase] = useState<'play' | 'miss' | 'done'>('play');
+  const [phase, setPhase] = useState<'play' | 'miss' | 'done' | 'free'>('play');
+  const [extra, setExtra] = useState<string[]>([]); // moves played on against the bot after the line
+  const [botSearch, setBotSearch] = useState<string | null>(null); // position the bot asked the engine about
+  const [botScore, setBotScore] = useState<Score | undefined>(); // White-relative, for the eval bar while you think
   const [mistakes, setMistakes] = useState(0);
   const [miss, setMiss] = useState<Miss | null>(null);
   const [good, setGood] = useState<{ label: string; note?: string } | null>(null);
@@ -62,8 +65,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const cgApi = useRef<Api | null>(null);
 
   const line = rep.lines.find((l) => l.id === lineId) ?? rep.lines[0];
-  const now = Date.now();
-  const due = dueCount(rep.lines, data.cards, now);
   const user = rep.color;
   const userTurn = (p: number) => (p % 2 === 0) === (user === 'w');
 
@@ -81,11 +82,22 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const n = line.moves.length;
   const fen = steps[ply].fen;
 
+  // Playing on after the line: the position and last move after the extra moves.
+  const free = useMemo(() => {
+    const c = new Chess(steps[n].fen);
+    let last: Key[] | undefined = steps[n].last;
+    for (const san of extra) {
+      const m = c.move(san);
+      last = [m.from as Key, m.to as Key];
+    }
+    return { chess: c, fen: c.fen(), last };
+  }, [steps, n, extra]);
+  const botTurn = phase === 'free' && !free.chess.isGameOver() && free.chess.turn() !== user;
+
   // Opponent replies by itself; reaching the end finishes the line.
   useEffect(() => {
     if (phase !== 'play') return;
     if (ply >= n) {
-      actions.finishLine(line.id, mistakes);
       if (mistakes === 0) sfx('perfect');
       setPhase('done');
       return;
@@ -99,7 +111,30 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, ply, lineId]);
 
+  // The bot's move: from master games while the opening is well known, else from a shallow engine search.
+  useEffect(() => {
+    if (!botTurn) return;
+    let live = true;
+    const play = (san: string) =>
+      setTimeout(() => {
+        if (!live) return;
+        moveSfx(san);
+        setExtra((x) => [...x, san]);
+      }, OPPONENT_DELAY);
+    fetchMasters(free.fen)
+      .then((d) => pickBookMove(d.moves))
+      .catch(() => null)
+      .then((san) => live && (san ? play(san) : setBotSearch(free.fen)));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [botTurn, free.fen]);
+
   function start(id: string) {
+    setExtra([]);
+    setBotSearch(null);
+    setBotScore(undefined);
     setLineId(id);
     setPly(0);
     setPhase('play');
@@ -115,6 +150,16 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   }
 
   function onMove(orig: Key, dest: Key) {
+    if (phase === 'free') {
+      try {
+        const m = new Chess(free.fen).move({ from: orig, to: dest, promotion: 'q' });
+        moveSfx(m.san);
+        setExtra((x) => [...x, m.san]);
+      } catch {
+        cgApi.current?.set({ fen: free.fen });
+      }
+      return;
+    }
     const c = new Chess(fen);
     let m;
     try {
@@ -156,9 +201,26 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const search =
     phase === 'miss' && miss
       ? { fen: miss.fenBefore, moves: [miss.bookUci, miss.uci], depth: MISS_DEPTH }
-      : { fen: phase === 'done' ? steps[n].fen : fen };
-  const lines = useSearch(engineProps, new Chess(search.fen).isGameOver() ? null : search);
-  const searchFen = search.fen;
+      : phase === 'free'
+        ? botTurn && botSearch === free.fen
+          ? { fen: free.fen, depth: BOT_DEPTH }
+          : null
+        : { fen: phase === 'done' ? steps[n].fen : fen };
+  const lines = useSearch(engineProps, search && !new Chess(search.fen).isGameOver() ? search : null);
+  const searchFen = search?.fen ?? free.fen;
+
+  // The engine finished the bot's search: pick a move from its lines.
+  useEffect(() => {
+    if (!botTurn || botSearch !== free.fen || !lines.length || lines[0].depth < BOT_DEPTH) return;
+    const m = new Chess(free.fen).move(uciToMove(pickEngineMove(lines)));
+    setBotScore(forWhite(lines[0].score, turnOf(free.fen)));
+    const t = setTimeout(() => {
+      moveSfx(m.san);
+      setExtra((x) => [...x, m.san]);
+    }, OPPONENT_DELAY);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lines[0]?.depth, botSearch, free.fen]);
   const top = lines[0];
   const turnOf = (f: string) => f.split(' ')[1] as 'w' | 'b';
 
@@ -175,6 +237,19 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         drawable: { autoShapes: [{ orig: miss.bookFrom, dest: miss.bookTo, brush: 'lime' }] },
       };
     }
+    if (phase === 'free') {
+      const mine = !botTurn && !free.chess.isGameOver();
+      return {
+        fen: free.fen,
+        orientation,
+        turnColor: free.chess.turn() === 'w' ? 'white' : 'black',
+        lastMove: free.last,
+        check: free.chess.inCheck(),
+        movable: { free: false, color: mine ? (user === 'w' ? 'white' : 'black') : undefined, dests: mine ? dests(free.chess) : new Map(), events: { after: onMove } },
+        highlight: { custom: new Map() },
+        drawable: { autoShapes: [] },
+      };
+    }
     const chess = new Chess(fen);
     const mine = phase === 'play' && ply < n && userTurn(ply);
     return {
@@ -188,7 +263,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
       drawable: { autoShapes: [] },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, miss, fen, flipped, ply, lineId]);
+  }, [phase, miss, fen, flipped, ply, lineId, free, botTurn]);
 
   // Eval loss of your move against the book move, from your side, once both lines are in.
   const bookLine = lines.find((l) => l.pv[0] === miss?.bookUci);
@@ -201,8 +276,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
 
   const stats = data.stats[rep.id];
   const accuracy = stats && stats.right + stats.wrong ? Math.round((100 * stats.right) / (stats.right + stats.wrong)) : null;
-  const next = pickNext(rep.lines, data.cards, now, line.id);
-  const card = data.cards[line.id];
+  const idx = rep.lines.indexOf(line);
+  const next = rep.lines.length > 1 ? rep.lines[(idx + 1) % rep.lines.length] : null;
+  const allMoves = [...line.moves, ...extra];
   const lastOpp = ply > 0 && !userTurn(ply - 1) ? moveLabel(ply - 1, line.moves[ply - 1]) : null;
 
   return (
@@ -218,7 +294,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           <div className="title-side">
             <RepSelect data={data} actions={actions} />
             <span className="muted small">
-              Line {rep.lines.indexOf(line) + 1} of {rep.lines.length} · {due} due{accuracy != null && ` · ${accuracy}% accuracy`}
+              Line {idx + 1} of {rep.lines.length}{accuracy != null && ` · ${accuracy}% accuracy`}
             </span>
           </div>
         </div>
@@ -228,7 +304,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             score={
               phase === 'miss' && miss
                 ? yourLine && forWhite(yourLine.score, turnOf(miss.fenBefore))
-                : top && forWhite(top.score, turnOf(searchFen))
+                : phase === 'free'
+                  ? botScore
+                  : top && forWhite(top.score, turnOf(searchFen))
             }
             flipped={(user === 'w') === flipped}
           />
@@ -240,7 +318,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           <button type="button" className="btn" onClick={() => start(line.id)}>
             Restart line
           </button>
-          <button type="button" className="btn" onClick={() => next && start(next.line.id)} disabled={!next}>
+          <button type="button" className="btn" onClick={() => next && start(next.id)} disabled={!next}>
             Next line
           </button>
           <button type="button" className="btn ghost" onClick={() => setFlipped((f) => !f)}>
@@ -291,18 +369,25 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
                 <span className="ok">{good.label}</span> {good.note}
               </p>
             )}
-            <p>{card ? `Next review ${relDays(card.due - now)}.` : ''}</p>
-            {next && (
-              <button type="button" className="btn primary" onClick={() => start(next.line.id)}>
-                {next.due ? 'Next line' : 'Practise ahead'}: {next.line.name}
+            <div className="controls">
+              <button type="button" className="btn primary" onClick={() => setPhase('free')}>
+                Keep playing vs a 1500 bot
               </button>
-            )}
+              {next && (
+                <button type="button" className="btn" onClick={() => start(next.id)}>
+                  Next line: {next.name}
+                </button>
+              )}
+            </div>
           </div>
         )}
+        {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} />}
 
         <EnginePanel status={engineStatus(engineProps.engineState, lines)}>
-          {phase === 'play' ? (
-            <p className="muted">Lines are hidden while you drill. They appear after a mistake and when the line is done.</p>
+          {phase === 'play' || phase === 'free' ? (
+            <p className="muted">
+              {phase === 'play' ? 'Lines are hidden while you drill. They appear after a mistake and when the line is done.' : 'Lines are hidden while you play. Review the game afterwards for the full analysis.'}
+            </p>
           ) : phase === 'miss' && miss ? (
             <EngineLines fen={miss.fenBefore} lines={lines} tags={{ [miss.bookUci]: 'book', [miss.uci]: 'yours' }} />
           ) : (
@@ -312,7 +397,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
 
         <div className="panel">
           <span className="panel-title">Moves</span>
-          <MoveList sans={line.moves.slice(0, ply)} pending={phase !== 'done' && userTurn(ply) && ply < n} />
+          <MoveList sans={phase === 'free' ? allMoves : line.moves.slice(0, ply)} pending={phase === 'play' && userTurn(ply) && ply < n} />
         </div>
 
         {rep.ideas && (
@@ -359,8 +444,23 @@ export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
   );
 }
 
-function relDays(ms: number): string {
-  if (ms <= 0) return 'now';
-  const days = Math.round(ms / 86_400_000);
-  return days <= 1 ? 'tomorrow' : `in ${days} days`;
+// Status card while playing on against the bot, and the result with a link to the full review.
+function FreePlay({ chess, botTurn, user, moves, onBack }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void }) {
+  const over = chess.isGameOver();
+  const result = chess.isCheckmate() ? (chess.turn() === user ? 'Checkmate. The bot wins.' : 'Checkmate. You win! ✓') : 'Draw.';
+  const review = `#snap?pgn=${encodeURIComponent(movetext(moves))}&color=${user}`;
+  return (
+    <div className="card ready">
+      <span className="card-title">{over ? result : botTurn ? 'Bot is thinking…' : `Your move, ${sideName(user)}`}</span>
+      {!over && <p>Playing on against a bot of about 1500. It follows master games while the opening is well known, then plays on its own.</p>}
+      <div className="controls">
+        <a className="btn primary" href={review}>
+          Review this game
+        </a>
+        <button type="button" className="btn" onClick={onBack}>
+          Back to the line
+        </button>
+      </div>
+    </div>
+  );
 }
