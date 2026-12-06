@@ -35,9 +35,14 @@ interface Miss {
 export function Drill(props: EngineProps & { data: Data; actions: Actions; startLine?: string | null }) {
   const { data, actions } = props;
   const rep = data.repertoires.find((r) => r.id === data.repId);
+  const [bot, setBot] = useState<{ side: 'w' | 'b'; n: number } | null>(null); // a bot game with no opening picked
+  useEffect(() => setBot(null), [data.repId]);
   if (!rep || !rep.lines.length) {
+    if (bot)
+      return <DrillRep key={`bot-${bot.n}`} {...props} rep={freeGame(bot.side)} botFirst={bot.side} onExit={() => setBot(null)} />;
     return (
       <main className="main">
+        <BotButtons onPlay={(side) => setBot((b) => ({ side, n: (b?.n ?? 0) + 1 }))} />
         <section className="left">
           <h1>{rep ? 'Nothing to drill' : 'Pick an opening'}</h1>
           <RepSelect data={data} actions={actions} />
@@ -52,15 +57,35 @@ export function Drill(props: EngineProps & { data: Data; actions: Actions; start
   return <DrillRep key={rep.id} {...props} rep={rep} />;
 }
 
-function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps & { data: Data; actions: Actions; rep: Repertoire; startLine?: string | null }) {
+// Stand-in repertoire for a bot game with no opening picked: one empty line, so the game starts at move 1.
+const freeGame = (color: 'w' | 'b'): Repertoire => ({ id: '', name: 'Bot game', eco: '', color, ideas: '', notes: {}, lines: [{ id: 'free', name: 'Bot game', moves: [] }] });
+
+// "Play the bot as White / Black", drawn in the header's top-right corner.
+function BotButtons({ onPlay }: { onPlay: (side: 'w' | 'b') => void }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('header-actions')), []);
+  if (!slot) return null;
+  return createPortal(
+    <span className="bot-start" role="group" aria-label="Play the bot from move 1">
+      <span className="muted small">Play the bot as</span>
+      <button type="button" className="btn primary small" onClick={() => onPlay('w')}>
+        White
+      </button>
+      <button type="button" className="btn primary small" onClick={() => onPlay('b')}>
+        Black
+      </button>
+    </span>,
+    slot,
+  );
+}
+
+function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...engineProps }: EngineProps & { data: Data; actions: Actions; rep: Repertoire; startLine?: string | null; botFirst?: 'w' | 'b'; onExit?: () => void }) {
   const [lineId, setLineId] = useState(() => (startLine && rep.lines.some((l) => l.id === startLine) ? startLine : rep.lines[0].id));
   const [ply, setPly] = useState(0);
-  const [phase, setPhase] = useState<'play' | 'miss' | 'done' | 'free'>('play');
+  const [phase, setPhase] = useState<'play' | 'miss' | 'done' | 'free'>(botFirst ? 'free' : 'play');
   const [extra, setExtra] = useState<string[]>([]); // moves played on against the bot after the line
-  const [fromStart, setFromStart] = useState(false); // a bot game from move 1 instead of after the line
-  const [botSide, setBotSide] = useState<'w' | 'b'>(rep.color); // your colour in a game from move 1
-  const [slot, setSlot] = useState<HTMLElement | null>(null); // the header's top-right corner, for the bot buttons
-  useEffect(() => setSlot(document.getElementById('header-actions')), []);
+  const [fromStart, setFromStart] = useState(!!botFirst); // a bot game from move 1 instead of after the line
+  const [botSide, setBotSide] = useState<'w' | 'b'>(botFirst ?? rep.color); // your colour in a game from move 1
   const [botSearch, setBotSearch] = useState<string | null>(null); // position the bot asked the engine about
   const [botScore, setBotScore] = useState<Score | undefined>(); // White-relative, for the eval bar while you think
   const [mistakes, setMistakes] = useState(0);
@@ -69,7 +94,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const [flipped, setFlipped] = useState(false);
   const [flash, setFlash] = useState<'' | 'flash' | 'glow'>('');
   const cgApi = useRef<Api | null>(null);
-  const [say, setSay] = useState(() => gamboSays('start'));
+  const [say, setSay] = useState(() => gamboSays(botFirst ? 'free' : 'start'));
   const talk = (ev: GamboEvent) => setSay((last) => gamboSays(ev, last));
 
   const line = rep.lines.find((l) => l.id === lineId) ?? rep.lines[0];
@@ -312,24 +337,12 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
 
   return (
     <main className="main">
-      {slot &&
-        createPortal(
-          <span className="bot-start" role="group" aria-label="Play the bot from move 1">
-            <span className="muted small">Play the bot as</span>
-            <button type="button" className="btn primary small" onClick={() => playBot('w')}>
-              White
-            </button>
-            <button type="button" className="btn primary small" onClick={() => playBot('b')}>
-              Black
-            </button>
-          </span>,
-          slot,
-        )}
+      <BotButtons onPlay={playBot} />
       <section className="left">
         <div className="titlebar">
           <div className="titles">
             <span className="kicker">
-              {rep.eco} · {rep.name.toUpperCase()} · YOU PLAY {sideName(user).toUpperCase()}
+              {onExit ? 'NO OPENING PICKED' : rep.eco + ' · ' + rep.name.toUpperCase()} · YOU PLAY {sideName(user).toUpperCase()}
             </span>
             <h1>{line.name}</h1>
           </div>
@@ -344,9 +357,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
                 ))}
               </select>
             )}
-            <span className="muted small">
+            {!onExit && <span className="muted small">
               Line {idx + 1} of {rep.lines.length}{accuracy != null && ` · ${accuracy}% accuracy`}
-            </span>
+            </span>}
           </div>
         </div>
 
@@ -360,12 +373,16 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         </div>
 
         <div className="controls">
-          <button type="button" className="btn" onClick={() => start(line.id)}>
-            Restart line
-          </button>
-          <button type="button" className="btn" onClick={() => next && start(next.id)} disabled={!next}>
-            Next line
-          </button>
+          {!onExit && (
+            <>
+              <button type="button" className="btn" onClick={() => start(line.id)}>
+                Restart line
+              </button>
+              <button type="button" className="btn" onClick={() => next && start(next.id)} disabled={!next}>
+                Next line
+              </button>
+            </>
+          )}
           <button type="button" className="btn ghost" onClick={() => setFlipped((f) => !f)}>
             Flip board
           </button>
@@ -423,7 +440,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             </div>
           </div>
         )}
-        {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} onUndo={undo} canUndo={extra.some((_, i) => (base + i) % 2 === (user === 'w' ? 0 : 1))} />}
+        {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={onExit ?? (() => start(line.id))} backLabel={onExit ? 'Pick an opening' : 'Back to the line'} onUndo={undo} canUndo={extra.some((_, i) => (base + i) % 2 === (user === 'w' ? 0 : 1))} />}
         {phase === 'free' && possible.length > 0 && (
           <div className="panel">
             <span className="panel-title">
@@ -502,7 +519,7 @@ export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
 }
 
 // Status card while playing on against the bot, and the result with a link to the full review.
-function FreePlay({ chess, botTurn, user, moves, onBack, onUndo, canUndo }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void; onUndo: () => void; canUndo: boolean }) {
+function FreePlay({ chess, botTurn, user, moves, onBack, backLabel, onUndo, canUndo }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void; backLabel: string; onUndo: () => void; canUndo: boolean }) {
   const over = chess.isGameOver();
   const result = chess.isCheckmate() ? (chess.turn() === user ? 'Checkmate. The bot wins.' : 'Checkmate. You win! ✓') : 'Draw.';
   const review = `#snap?pgn=${encodeURIComponent(movetext(moves))}&color=${user}`;
@@ -518,7 +535,7 @@ function FreePlay({ chess, botTurn, user, moves, onBack, onUndo, canUndo }: { ch
           Review this game
         </a>
         <button type="button" className="btn" onClick={onBack}>
-          Back to the line
+          {backLabel}
         </button>
       </div>
     </div>
