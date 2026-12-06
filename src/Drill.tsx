@@ -4,7 +4,7 @@ import type { Api } from 'chessground/api';
 import type { Config } from 'chessground/config';
 import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
-import { forWhite, formatScore, uciToMove, type PvLine, type Score } from './uci.ts';
+import { forWhite, uciToMove, type Score } from './uci.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { BOT_DEPTH, pickBookMove, pickEngineMove } from './bot.ts';
 import { fetchMasters } from './masters.ts';
@@ -14,9 +14,8 @@ import { gamboSays, type GamboEvent } from './gambo.ts';
 import { Gambo } from './Gambo.tsx';
 import type { Data, Actions } from './store.ts';
 import { moveSfx, sfx } from './sound.ts';
-import { Confetti, EnginePanel, EngineLines, EvalBar, MoveList, dests, engineStatus, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
+import { Confetti, EvalBar, MoveList, dests, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
 
-const MISS_DEPTH = 20;
 const OPPONENT_DELAY = 500;
 
 interface Miss {
@@ -31,7 +30,6 @@ interface Miss {
   fenAfter: string;
 }
 
-const toCp = (s: Score) => ('mate' in s ? (s.mate > 0 ? 10000 - s.mate : -10000 - s.mate) : s.cp);
 
 export function Drill(props: EngineProps & { data: Data; actions: Actions; startLine?: string | null }) {
   const { data, actions } = props;
@@ -213,13 +211,8 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     pulse('flash');
   }
 
-  // Engine: off while you drill; it only compares book vs your move after a miss, and picks the bot's moves.
-  const search =
-    phase === 'miss' && miss
-      ? { fen: miss.fenBefore, moves: [miss.bookUci, miss.uci], depth: MISS_DEPTH }
-      : phase === 'free' && botTurn && botSearch === free.fen
-        ? { fen: free.fen, depth: BOT_DEPTH }
-        : null;
+  // Engine: never during the drill (the line is fixed). It only picks the bot's moves once it runs out of master games.
+  const search = phase === 'free' && botTurn && botSearch === free.fen ? { fen: free.fen, depth: BOT_DEPTH } : null;
   const lines = useSearch(engineProps, search && !new Chess(search.fen).isGameOver() ? search : null);
 
   // The engine finished the bot's search: pick a move from its lines.
@@ -277,10 +270,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, miss, fen, flipped, ply, lineId, free, botTurn]);
 
-  // Eval loss of your move against the book move, from your side, once both lines are in.
-  const bookLine = lines.find((l) => l.pv[0] === miss?.bookUci);
-  const yourLine = lines.find((l) => l.pv[0] === miss?.uci);
-  const loss = bookLine && yourLine ? toCp(bookLine.score) - toCp(yourLine.score) : null;
   const facts = miss ? explainMove(miss.fenBefore, miss.san) : [];
   const missNote = miss && noteFor(rep, miss.fenBefore, miss.san);
   const bookSan = line.moves[ply];
@@ -322,13 +311,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
 
         <div className="board-row">
           <EvalBar
-            score={
-              phase === 'miss' && miss
-                ? yourLine && forWhite(yourLine.score, turnOf(miss.fenBefore))
-                : phase === 'free'
-                  ? botScore
-                  : undefined
-            }
+            score={phase === 'free' ? botScore : undefined}
             flipped={(user === 'w') === flipped}
           />
           <Board config={config} apiRef={cgApi} className={flash} />
@@ -352,10 +335,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         <Gambo says={say} />
         {phase === 'miss' && miss && (
           <div className="card miss" role="alert">
-            <div className="card-head">
-              <span className="card-title">Off book: {moveLabel(ply, miss.san)}</span>
-              <span className="mono loss">{loss == null ? '…' : formatScore({ cp: -loss })}</span>
-            </div>
+            <span className="card-title">Off book: {moveLabel(ply, miss.san)}</span>
             {missNote && <p>{missNote}</p>}
             <p>
               Book move: <strong className="mono">{moveLabel(ply, bookSan)}</strong>
@@ -364,7 +344,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             {facts.map((f) => (
               <p key={f}>{f}</p>
             ))}
-            <EngineFacts bookLine={bookLine} yourLine={yourLine} fen={miss.fenBefore} />
             <button type="button" className="btn orange" onClick={() => { setPhase('play'); setMiss(null); }}>
               Try again
             </button>
@@ -405,17 +384,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         )}
         {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} />}
 
-        <EnginePanel status={engineStatus(engineProps.engineState, lines)}>
-          {phase === 'miss' && miss ? (
-            <EngineLines fen={miss.fenBefore} lines={lines} tags={{ [miss.bookUci]: 'book', [miss.uci]: 'yours' }} />
-          ) : (
-            <p className="muted">
-              Stockfish rests while you drill, to save your CPU. It only checks a move you get wrong. For a full analysis, play on and
-              review the game.
-            </p>
-          )}
-        </EnginePanel>
-
         <div className="panel">
           <span className="panel-title">Moves</span>
           <MoveList sans={phase === 'free' ? allMoves : line.moves.slice(0, ply)} pending={phase === 'play' && userTurn(ply) && ply < n} />
@@ -429,17 +397,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         )}
       </aside>
     </main>
-  );
-}
-
-function EngineFacts({ bookLine, yourLine, fen }: { bookLine?: PvLine; yourLine?: PvLine; fen: string }) {
-  if (!bookLine || !yourLine) return <p className="small">Stockfish is comparing the two moves…</p>;
-  const turn = fen.split(' ')[1] as 'w' | 'b';
-  const fmt = (l: PvLine) => formatScore(forWhite(l.score, turn));
-  return (
-    <p className="small mono">
-      Stockfish (depth {Math.min(bookLine.depth, yourLine.depth)}): book {fmt(bookLine)} · yours {fmt(yourLine)}
-    </p>
   );
 }
 
