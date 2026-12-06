@@ -2,7 +2,7 @@
 // URL on every page update because chess.com navigates without reloading. It reads the move list and draws a small
 // panel. It never clicks, moves pieces or presses undo, and has no engine: book lookup only.
 import type { Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, plySan, possibleText, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
+import { isBotGame, judge, makeBook, plySan, possibleOpenings, reviewUrl, type Book, type Color, type Possible, type Verdict } from './coach.ts';
 import { SELECTORS as S } from './selectors.ts';
 
 interface ExtApi {
@@ -18,6 +18,7 @@ const ext: ExtApi = (globalThis as { browser?: ExtApi }).browser ?? chrome;
 const DEFAULT_LAB = 'http://localhost:5173/';
 let stored: { reps: Repertoire[]; labUrl: string; hints: boolean } = { reps: [], labUrl: DEFAULT_LAB, hints: false };
 let book: Book | null = null;
+let focus = ''; // the opening picked in the panel's dropdown; '' = all your own. Cleared when a new game starts.
 
 async function loadStored() {
   const s = await ext.storage.local.get(['reps', 'labUrl', 'hints']);
@@ -39,7 +40,7 @@ root.innerHTML = `<style>
   .box[data-tone=off] .text { color: #AEB6C6; }
   .title { cursor: move; user-select: none; touch-action: none; font: 600 11px/1.2 'Space Grotesk', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #AEB6C6; margin-bottom: 4px; }
   .text { font-weight: 600; } .hint { margin-top: 4px; color: #E8ECF4; }
-  .possible { margin-top: 6px; color: #3DD9FF; font-size: 12px; }
+  select { margin-top: 8px; width: 100%; background: #0B0D12; color: #3DD9FF; border: 1px solid #222938; border-radius: 6px; padding: 5px 6px; font: 12px Inter, system-ui, sans-serif; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; }
   label { color: #AEB6C6; font-size: 12px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
   button { background: #C6FF3D; color: #0B0D12; border: 0; border-radius: 6px; padding: 6px 10px; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; }
@@ -50,7 +51,7 @@ root.innerHTML = `<style>
   <div class="title" title="Drag to move">Gambit Lab · Bot Coach</div>
   <div class="text" role="status" aria-live="polite"></div>
   <div class="hint" hidden></div>
-  <div class="possible" hidden></div>
+  <select class="possible" aria-label="Openings still possible" hidden></select>
   <div class="row">
     <label><input type="checkbox" class="hints"> Hints (piece type only)</label>
     <button type="button" class="review" hidden>Open full review in Gambit Lab</button>
@@ -63,6 +64,13 @@ const reviewBtn = $<HTMLButtonElement>('.review');
 let review = ''; // URL for the button, set only once the game is over
 hintsBox.addEventListener('change', () => ext.storage.local.set({ hints: hintsBox.checked }));
 reviewBtn.addEventListener('click', () => review && window.open(review, '_blank', 'noopener'));
+const pick = $<HTMLSelectElement>('.possible');
+pick.addEventListener('change', () => {
+  focus = pick.value;
+  book = null;
+  shown = '';
+  schedule();
+});
 
 // Drag by the title, in case the panel covers something on your screen layout.
 const title = $<HTMLElement>('.title');
@@ -75,8 +83,8 @@ title.addEventListener('pointerdown', (e) => {
 });
 
 let shown = '';
-function render(v: Verdict, gameOver: boolean, botGame: boolean, possible = '') {
-  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review, possible]);
+function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possible[] = []) {
+  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review, possible, focus]);
   if (key === shown) return;
   shown = key;
   box.dataset.tone = v.tone;
@@ -84,9 +92,15 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean, possible = '') 
   const hint = $<HTMLElement>('.hint');
   hint.hidden = !(stored.hints && v.hint);
   hint.textContent = v.hint ?? '';
-  const poss = $<HTMLElement>('.possible');
-  poss.hidden = !possible;
-  poss.textContent = possible;
+  // The picked opening stays in the list even once the game has left it.
+  const picked = focus && !possible.some((p) => p.id === focus) ? stored.reps.find((r) => r.id === focus) : undefined;
+  pick.hidden = !possible.length && !focus;
+  pick.replaceChildren(
+    new Option(`${possible.length} opening${possible.length === 1 ? '' : 's'} still possible · checking your own`, ''),
+    ...possible.map((p) => new Option(`${p.name} (${p.lines} line${p.lines === 1 ? '' : 's'})`, p.id)),
+    ...(picked ? [new Option(`${picked.name} (left it)`, picked.id)] : []),
+  );
+  pick.value = focus;
   $<HTMLElement>('.row').hidden = !botGame;
   hintsBox.checked = stored.hints;
   reviewBtn.hidden = !gameOver;
@@ -110,11 +124,12 @@ function update() {
   const user = userColor();
   review = result ? reviewUrl(stored.labUrl, sans, result) : '';
   let v: Verdict;
-  let possible = '';
+  let possible: Possible[] = [];
+  if (!sans.length && focus) [focus, book] = ['', null]; // new game
   try {
-    if (book?.user !== user) book = makeBook(stored.reps, user);
+    if (book?.user !== user) book = makeBook(stored.reps, user, focus);
     v = judge(book, sans);
-    if (!result) possible = possibleText(stored.reps, sans, user);
+    if (!result) possible = possibleOpenings(stored.reps, sans, user);
   } catch {
     v = { tone: 'off', text: "Off: couldn't read the move list. chess.com may have changed its page (see selectors.ts)." };
   }

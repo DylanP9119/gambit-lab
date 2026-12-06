@@ -4,7 +4,7 @@ import { STARTERS } from '../src/data/starters.ts';
 import { GAMBITS } from '../src/data/gambits.ts';
 import { parseGame } from '../src/game.ts';
 import { buildRepertoire, type Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, plySan, possibleText, reviewUrl } from './coach.ts';
+import { isBotGame, judge, makeBook, plySan, possibleOpenings, reviewUrl } from './coach.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const white = makeBook(reps, 'w');
@@ -76,14 +76,18 @@ test('review link carries the game to Snap & Check', () => {
   assert.deepEqual(parseGame(pgn), sans);
 });
 
-test('still possible: names only, gambits too, but the book check uses only your own lines', () => {
+test('still possible: openings for your side (gambits too); the book check uses your own lines or the one you pick', () => {
   const all = [...reps.map((r) => ({ ...r, own: true })), ...GAMBITS.map((d) => ({ ...buildRepertoire(d), own: false }))];
-  const text = possibleText(all, play('e4'), 'b', 50);
-  assert.match(text, /^Still possible: Caro-Kann Defence/);
-  assert.match(text, /Scandinavian/);
-  assert.doesNotMatch(text, /[a-h][1-8]/); // no squares or moves
+  const list = possibleOpenings(all, play('e4'), 'b');
+  assert.equal(list[0].name, 'Caro-Kann Defence');
+  assert.ok(list.some((p) => p.name.startsWith('Scandinavian') && p.lines > 0));
   assert.equal(makeBook(all, 'b').reps.length, makeBook(reps, 'b').reps.length);
-  assert.equal(possibleText(all, play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a5 Re1 h6 h3 Be6 Nbd2 Re8 Bb5 Bd7 Nf1 Qc8 Ng3 Nh7 d4 exd4 cxd4 Bb6 Be3'), 'w'), '');
+  assert.deepEqual(possibleOpenings(all, play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a5 Re1 h6 h3 Be6 Nbd2 Re8 Bb5 Bd7 Nf1 Qc8 Ng3 Nh7 d4 exd4 cxd4 Bb6 Be3'), 'w'), []);
+  // Picking the Danish Gambit: its moves are book, the Italian's aren't.
+  const danish = makeBook(all, 'w', 'gambit-danish-gambit');
+  assert.deepEqual(danish.reps.map((r) => r.name), ['Danish Gambit']);
+  assert.equal(judge(danish, play('e4 e5 d4')).tone, 'ok');
+  assert.equal(judge(danish, play('e4 e5 Nf3')).tone, 'warn');
 });
 
 test('plySan reads chess.com moves in text and figurine notation', () => {

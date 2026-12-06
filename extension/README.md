@@ -9,9 +9,10 @@ Gambit Lab repertoire. It never shows a move to play.
 - Optional hint (tick "Hints" in the panel): the piece type only, e.g. "Think about a knight move". Never a square.
 - It turns itself off once the game leaves the opening: when you or the bot leave your lines, when your prepared line
   ends, or after move 15, whichever comes first.
-- "Still possible" (cyan line): the names of the openings for your side in Gambit Lab (yours, the traps and the gambits)
-  that the game can still turn into, e.g. after 1.e4 as Black: Caro-Kann, Scandinavian gambits… Names only, never moves.
-  It stops after move 15.
+- "N openings still possible" (cyan dropdown): the openings for your side in Gambit Lab (yours, the traps and the
+  gambits) that the game can still turn into, e.g. after 1.e4 as Black: Caro-Kann, Scandinavian gambits… Names and line
+  counts only, never moves. Pick one and the coach checks your moves against that opening instead of your own
+  repertoires; pick the first entry to go back. A new game resets it. The list stops after move 15.
 - When the game is over, "Open full review in Gambit Lab" opens the game in Snap & Check, where full Stockfish analysis
   is allowed.
 

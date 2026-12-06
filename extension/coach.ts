@@ -16,9 +16,10 @@ export interface Book {
   moves: Map<string, Set<string>>; // EPD -> repertoire moves from there, all of the user's repertoires for this colour
 }
 
-export function makeBook(reps: Repertoire[], user: Color): Book {
+// Your own repertoires for this colour, or only the one opening you picked in the panel (any opening, gambits too).
+export function makeBook(reps: Repertoire[], user: Color, focus = ''): Book {
   // Older copies have no own flag: those held only your own repertoires.
-  const mine = reps.filter((r) => r.color === user && (r as { own?: boolean }).own !== false);
+  const mine = reps.filter((r) => r.color === user && (focus ? r.id === focus : (r as { own?: boolean }).own !== false));
   const moves = new Map<string, Set<string>>();
   for (const r of mine) for (const [k, s] of repertoireMoves(r)) moves.set(k, new Set([...(moves.get(k) ?? []), ...s]));
   return { user, reps: mine, moves };
@@ -57,12 +58,15 @@ export function judge(book: Book, sans: string[]): Verdict {
   return book.moves.has(epd(c.fen())) ? { tone: 'ok', text } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
 }
 
-// Names only, never moves: which of the openings for your side the game can still turn into.
-export function possibleText(reps: Repertoire[], sans: string[], user: Color, max = 5): string {
-  if (sans.length >= REPORT_PLIES) return '';
-  const names = stillPossible(reps, sans, user).map((x) => x.rep.name);
-  if (!names.length) return '';
-  return `Still possible: ${names.slice(0, max).join(', ')}${names.length > max ? ` (+${names.length - max} more)` : ''}`;
+export interface Possible {
+  id: string;
+  name: string;
+  lines: number;
+}
+// Names only, never moves: which of the openings for your side the game can still turn into (until move 15).
+export function possibleOpenings(reps: Repertoire[], sans: string[], user: Color): Possible[] {
+  if (sans.length >= REPORT_PLIES) return [];
+  return stillPossible(reps, sans, user).map((x) => ({ id: x.rep.id, name: x.rep.name, lines: x.count }));
 }
 
 // One move from chess.com's move list, read in page order. With figurine notation on, the piece is an icon carrying
