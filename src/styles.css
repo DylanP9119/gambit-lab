@@ -299,3 +299,10 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .possible li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .bot-start { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .bot-start .btn { padding: 6px 12px; }
+/* Captured pieces and the material lead, above and below the board (same row height whether or not anything is taken). */
+.captured { display: flex; align-items: center; gap: 6px; height: 26px; margin: 2px 0; }
+.captured .cg-wrap { display: flex; position: static; width: auto; height: 24px; }
+.captured .cg-wrap piece { position: static; display: block; width: 24px; height: 24px; margin-right: -11px; transform: none; pointer-events: none; }
+.captured .cg-wrap piece.black { filter: drop-shadow(0 0 1px #AEB6C6) drop-shadow(0 0 1px #AEB6C6); } /* black on the dark page */
+.captured .cg-wrap piece.last { margin-right: -2px; }
+.captured .lead { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 8px; }
