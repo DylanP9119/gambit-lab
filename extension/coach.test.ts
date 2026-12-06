@@ -4,7 +4,7 @@ import { STARTERS } from '../src/data/starters.ts';
 import { GAMBITS } from '../src/data/gambits.ts';
 import { parseGame } from '../src/game.ts';
 import { buildRepertoire, type Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, possibleText, reviewUrl } from './coach.ts';
+import { isBotGame, judge, makeBook, plySan, possibleText, reviewUrl } from './coach.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const white = makeBook(reps, 'w');
@@ -84,4 +84,17 @@ test('still possible: names only, gambits too, but the book check uses only your
   assert.doesNotMatch(text, /[a-h][1-8]/); // no squares or moves
   assert.equal(makeBook(all, 'b').reps.length, makeBook(reps, 'b').reps.length);
   assert.equal(possibleText(all, play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a5 Re1 h6 h3 Be6 Nbd2 Re8 Bb5 Bd7 Nf1 Qc8 Ng3 Nh7 d4 exd4 cxd4 Bb6 Be3'), 'w'), '');
+});
+
+test('plySan reads chess.com moves in text and figurine notation', () => {
+  const text = (t: string) => ({ nodeType: 3, textContent: t, childNodes: [] });
+  const fig = (p: string) => ({ nodeType: 1, textContent: '', childNodes: [], getAttribute: (a: string) => (a === 'data-figurine' ? p : null) });
+  const span = (...kids: object[]) => ({ nodeType: 1, textContent: null, childNodes: kids, getAttribute: () => null });
+  const ply = (...kids: object[]) => span(text(' '), span(...kids), text(' '));
+  assert.equal(plySan(ply(text('e4 '))), 'e4');
+  assert.equal(plySan(ply(text('Nf3 '))), 'Nf3');
+  assert.equal(plySan(ply(fig('N'), text('f3 '))), 'Nf3'); // figurine: used to read as "N"
+  assert.equal(plySan(ply(fig('B'), text('xc6+ '))), 'Bxc6+');
+  assert.equal(plySan(ply(text('e8='), fig('Q'), text(' '))), 'e8=Q');
+  assert.equal(plySan(ply(text('O-O '))), 'O-O');
 });

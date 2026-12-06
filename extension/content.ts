@@ -2,7 +2,7 @@
 // URL on every page update because chess.com navigates without reloading. It reads the move list and draws a small
 // panel. It never clicks, moves pieces or presses undo, and has no engine: book lookup only.
 import type { Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, possibleText, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
+import { isBotGame, judge, makeBook, plySan, possibleText, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
 import { SELECTORS as S } from './selectors.ts';
 
 interface ExtApi {
@@ -94,10 +94,7 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean, possible = '') 
 
 // --- reading chess.com ---
 function readMoves(): string[] {
-  return [...document.querySelectorAll(`${S.moveList} ${S.ply}`)].map((n) => {
-    const fig = n.querySelector(S.figurine)?.getAttribute('data-figurine') ?? '';
-    return (fig + (n.textContent ?? '')).trim().split(/\s+/)[0];
-  });
+  return [...document.querySelectorAll(`${S.moveList} ${S.ply}`)].map(plySan);
 }
 
 const userColor = (): Color => (document.querySelector(S.flippedBoard) ? 'b' : 'w');

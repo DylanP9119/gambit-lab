@@ -65,5 +65,27 @@ export function possibleText(reps: Repertoire[], sans: string[], user: Color, ma
   return `Still possible: ${names.slice(0, max).join(', ')}${names.length > max ? ` (+${names.length - max} more)` : ''}`;
 }
 
+// One move from chess.com's move list, read in page order. With figurine notation on, the piece is an icon carrying
+// data-figurine ("N"), before the square ("f3") or after it on a promotion ("e8=" then "Q"). The text around it has spaces.
+interface PlyNode {
+  nodeType: number;
+  textContent: string | null;
+  childNodes: ArrayLike<PlyNode>;
+  getAttribute?(name: string): string | null;
+}
+export function plySan(node: PlyNode): string {
+  let s = '';
+  const walk = (n: PlyNode) => {
+    for (const c of Array.from(n.childNodes)) {
+      const fig = c.nodeType === 1 ? c.getAttribute?.('data-figurine') : null;
+      if (fig) s += fig;
+      else if (c.nodeType === 3) s += (c.textContent ?? '').trim();
+      else walk(c);
+    }
+  };
+  walk(node);
+  return s.split(/s+/)[0];
+}
+
 export const reviewUrl = (labUrl: string, sans: string[], result: string) =>
   `${labUrl}#snap?pgn=${encodeURIComponent(`${movetext(sans)} ${result}`.trim())}`;
