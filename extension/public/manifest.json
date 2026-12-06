@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gambit Lab Bot Coach",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Opening check for chess.com bot games only: after each of your moves, says whether it was in your Gambit Lab repertoire, and which openings are still possible.",
   "permissions": [
     "storage"
@@ -27,5 +27,16 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bot-coach@gambit-lab",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
 }

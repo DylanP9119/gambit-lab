@@ -5,19 +5,22 @@ import type { Repertoire } from '../src/repertoire.ts';
 import { isBotGame, judge, makeBook, possibleText, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
 import { SELECTORS as S } from './selectors.ts';
 
-declare const chrome: {
+interface ExtApi {
   storage: {
     local: { get(keys: string[]): Promise<Record<string, any>>; set(items: Record<string, unknown>): Promise<void> };
     onChanged: { addListener(f: () => void): void };
   };
-};
+}
+// Firefox's promise-based `browser`, else Chrome's `chrome` (promises in Manifest V3).
+declare const chrome: ExtApi;
+const ext: ExtApi = (globalThis as { browser?: ExtApi }).browser ?? chrome;
 
 const DEFAULT_LAB = 'http://localhost:5173/';
 let stored: { reps: Repertoire[]; labUrl: string; hints: boolean } = { reps: [], labUrl: DEFAULT_LAB, hints: false };
 let book: Book | null = null;
 
 async function loadStored() {
-  const s = await chrome.storage.local.get(['reps', 'labUrl', 'hints']);
+  const s = await ext.storage.local.get(['reps', 'labUrl', 'hints']);
   stored = { reps: s.reps ?? [], labUrl: s.labUrl ?? DEFAULT_LAB, hints: !!s.hints };
   book = null;
   shown = '';
@@ -58,7 +61,7 @@ const box = $<HTMLElement>('.box');
 const hintsBox = $<HTMLInputElement>('.hints');
 const reviewBtn = $<HTMLButtonElement>('.review');
 let review = ''; // URL for the button, set only once the game is over
-hintsBox.addEventListener('change', () => chrome.storage.local.set({ hints: hintsBox.checked }));
+hintsBox.addEventListener('change', () => ext.storage.local.set({ hints: hintsBox.checked }));
 reviewBtn.addEventListener('click', () => review && window.open(review, '_blank', 'noopener'));
 
 // Drag by the title, in case the panel covers something on your screen layout.
@@ -134,5 +137,5 @@ function schedule() {
 document.documentElement.append(host);
 new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 addEventListener('popstate', schedule);
-chrome.storage.onChanged.addListener(loadStored);
+ext.storage.onChanged.addListener(loadStored);
 loadStored();

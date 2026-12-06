@@ -7,6 +7,6 @@ const isRep = (r) => r && typeof r.id === 'string' && typeof r.name === 'string'
 addEventListener('message', (e) => {
   const d = e.data;
   if (e.source !== window || d?.type !== 'gambit-lab-repertoires' || !Array.isArray(d.reps) || !d.reps.every(isRep)) return;
-  chrome.storage.local.set({ reps: d.reps, labUrl: location.origin + location.pathname });
+  (globalThis.browser ?? chrome).storage.local.set({ reps: d.reps, labUrl: location.origin + location.pathname });
 });
 postMessage({ type: 'gambit-lab-coach-hello' }, location.origin);

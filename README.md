@@ -28,9 +28,9 @@ Then open http://localhost:5173. `npm test` runs the tests and `npm run build` m
 
 The desktop build uses the full multi-threaded Stockfish when the page is cross-origin isolated. Phones get the smaller "lite" build.
 
-## Bot Coach (Chrome extension)
+## Bot Coach (Firefox and Chrome extension)
 
-`extension/` has an optional Chrome extension that tells you whether your moves are still in your repertoire while you play chess.com **bots**. It only works on bot games and never suggests moves. See [extension/README.md](extension/README.md).
+`extension/` has an optional Firefox and Chrome extension that tells you whether your moves are still in your repertoire while you play chess.com **bots**. It only works on bot games and never suggests moves. See [extension/README.md](extension/README.md).
 
 ## Built with
 

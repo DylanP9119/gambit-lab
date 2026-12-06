@@ -1,4 +1,4 @@
-# Gambit Lab Bot Coach (Chrome extension)
+# Gambit Lab Bot Coach (Firefox and Chrome extension)
 
 A live opening check for **chess.com bot games only**. After each of your moves it says whether the move was in your
 Gambit Lab repertoire. It never shows a move to play.
@@ -23,14 +23,20 @@ Re-check the policy if it changes.
 
 ## Install
 
+The same build works in Firefox and Chrome.
+
 1. `npm run build:ext` (from the `gambit-lab` folder). The extension is built into `extension/dist`.
-2. Chrome → `chrome://extensions` → turn on Developer mode → Load unpacked → pick `extension/dist`.
-3. Open Gambit Lab (https://dylanp9119.github.io/gambit-lab/ or `npm run dev`) once. The extension copies your repertoires from it, and again
-   every time you open it after editing them.
+2. Load it:
+   - **Firefox:** go to `about:debugging#/runtime/this-firefox` → Load Temporary Add-on → pick `extension/dist/manifest.json`.
+     Firefox removes temporary add-ons when it closes, so repeat this after a restart. If the panel doesn't show on
+     chess.com, click the puzzle-piece (Extensions) button in the toolbar and allow Gambit Lab Bot Coach on the site.
+     Keeping it installed needs the add-on signed by Mozilla (free, on addons.mozilla.org, as an unlisted add-on).
+   - **Chrome:** `chrome://extensions` → turn on Developer mode → Load unpacked → pick `extension/dist`.
+3. Open Gambit Lab (https://dylanp9119.github.io/gambit-lab/ or `npm run dev`) once. The extension copies your
+   repertoires from it, and again every time you open it after editing them.
 4. Play a bot at https://www.chess.com/play/computer. The panel sits at the top of the page.
 
-Gambit Lab hosted somewhere else? Add its address to the `sync.js` entry in
-`public/manifest.json` and rebuild.
+Gambit Lab hosted somewhere else? Add its address to the `sync.js` entry in `public/manifest.json` and rebuild.
 
 ## Rules it follows
 
