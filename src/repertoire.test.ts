@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import { STARTERS } from './data/starters.ts';
-import { buildRepertoire, autoName, repertoireMoves, noteFor, epd, addLine } from './repertoire.ts';
+import { GAMBITS } from './data/gambits.ts';
+import { buildRepertoire, autoName, repertoireMoves, noteFor, epd, addLine, stillPossible } from './repertoire.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 
@@ -76,4 +77,17 @@ test('addLine: adds, extends, refuses duplicates and clashing own moves', () => 
   assert.equal(kept.name, twoKnights.name);
 
   assert.equal(addLine(caro, []).ok, false);
+});
+
+test('stillPossible: openings for your side that the moves so far still fit', () => {
+  const reps = [...STARTERS.map(buildRepertoire), ...GAMBITS.map(buildRepertoire)];
+  const names = (sans: string[], side: 'w' | 'b') => stillPossible(reps, sans, side).map((x) => x.rep.name);
+  const afterE4 = names(['e4'], 'b');
+  assert.equal(afterE4[0], 'Caro-Kann Defence'); // your own first
+  assert.ok(afterE4.some((n) => n.startsWith('Scandinavian')));
+  assert.ok(!afterE4.some((n) => n.startsWith('Benko'))); // a 1.d4 gambit
+  assert.ok(names(['e4', 'e5', 'd4', 'exd4'], 'w').includes('Danish Gambit'));
+  assert.ok(!names(['e4', 'c5'], 'w').includes('Danish Gambit'));
+  const x = stillPossible(reps, ['e4', 'c6'], 'b')[0];
+  assert.deepEqual(x.line.moves.slice(0, 2), ['e4', 'c6']);
 });

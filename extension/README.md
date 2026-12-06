@@ -9,6 +9,9 @@ Gambit Lab repertoire. It never shows a move to play.
 - Optional hint (tick "Hints" in the panel): the piece type only, e.g. "Think about a knight move". Never a square.
 - It turns itself off once the game leaves the opening: when you or the bot leave your lines, when your prepared line
   ends, or after move 15, whichever comes first.
+- "Still possible" (cyan line): the names of the openings for your side in Gambit Lab (yours, the traps and the gambits)
+  that the game can still turn into, e.g. after 1.e4 as Black: Caro-Kann, Scandinavian gambits… Names only, never moves.
+  It stops after move 15.
 - When the game is over, "Open full review in Gambit Lab" opens the game in Snap & Check, where full Stockfish analysis
   is allowed.
 
@@ -22,11 +25,11 @@ Re-check the policy if it changes.
 
 1. `npm run build:ext` (from the `gambit-lab` folder). The extension is built into `extension/dist`.
 2. Chrome → `chrome://extensions` → turn on Developer mode → Load unpacked → pick `extension/dist`.
-3. Open Gambit Lab (`npm run dev`, http://localhost:5173) once. The extension copies your repertoires from it, and again
+3. Open Gambit Lab (https://dylanp9119.github.io/gambit-lab/ or `npm run dev`) once. The extension copies your repertoires from it, and again
    every time you open it after editing them.
 4. Play a bot at https://www.chess.com/play/computer. The panel sits at the top of the page.
 
-Gambit Lab hosted somewhere other than localhost:5173 or :4173? Add its address to the `sync.js` entry in
+Gambit Lab hosted somewhere else? Add its address to the `sync.js` entry in
 `public/manifest.json` and rebuild.
 
 ## Rules it follows

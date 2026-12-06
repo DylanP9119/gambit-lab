@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { STARTERS } from '../src/data/starters.ts';
+import { GAMBITS } from '../src/data/gambits.ts';
 import { parseGame } from '../src/game.ts';
 import { buildRepertoire, type Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, reviewUrl } from './coach.ts';
+import { isBotGame, judge, makeBook, possibleText, reviewUrl } from './coach.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const white = makeBook(reps, 'w');
@@ -73,4 +74,14 @@ test('review link carries the game to Snap & Check', () => {
   const pgn = new URLSearchParams(url.split('?')[1]).get('pgn')!;
   assert.equal(pgn, '1.e4 c5 2.Nf3 d6 3.Bb5+ Nd7 0-1');
   assert.deepEqual(parseGame(pgn), sans);
+});
+
+test('still possible: names only, gambits too, but the book check uses only your own lines', () => {
+  const all = [...reps.map((r) => ({ ...r, own: true })), ...GAMBITS.map((d) => ({ ...buildRepertoire(d), own: false }))];
+  const text = possibleText(all, play('e4'), 'b', 50);
+  assert.match(text, /^Still possible: Caro-Kann Defence/);
+  assert.match(text, /Scandinavian/);
+  assert.doesNotMatch(text, /[a-h][1-8]/); // no squares or moves
+  assert.equal(makeBook(all, 'b').reps.length, makeBook(reps, 'b').reps.length);
+  assert.equal(possibleText(all, play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a5 Re1 h6 h3 Be6 Nbd2 Re8 Bb5 Bd7 Nf1 Qc8 Ng3 Nh7 d4 exd4 cxd4 Bb6 Be3'), 'w'), '');
 });

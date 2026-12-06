@@ -5,7 +5,7 @@ import type { Config } from 'chessground/config';
 import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
 import { forWhite, uciToMove, type Score } from './uci.ts';
-import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
+import { isOwn, noteFor, stillPossible, type Repertoire } from './repertoire.ts';
 import { BOT_DEPTH, pickBookMove, pickEngineMove } from './bot.ts';
 import { fetchMasters } from './masters.ts';
 import { movetext } from './pgn.ts';
@@ -56,6 +56,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const [ply, setPly] = useState(0);
   const [phase, setPhase] = useState<'play' | 'miss' | 'done' | 'free'>('play');
   const [extra, setExtra] = useState<string[]>([]); // moves played on against the bot after the line
+  const [fromStart, setFromStart] = useState(false); // a bot game from move 1 instead of after the line
   const [botSearch, setBotSearch] = useState<string | null>(null); // position the bot asked the engine about
   const [botScore, setBotScore] = useState<Score | undefined>(); // White-relative, for the eval bar while you think
   const [mistakes, setMistakes] = useState(0);
@@ -85,16 +86,17 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const n = line.moves.length;
   const fen = steps[ply].fen;
 
-  // Playing on after the line: the position and last move after the extra moves.
+  // Playing on after the line (or from move 1): the position and last move after the extra moves.
+  const base = fromStart ? 0 : n;
   const free = useMemo(() => {
-    const c = new Chess(steps[n].fen);
-    let last: Key[] | undefined = steps[n].last;
+    const c = new Chess(steps[base].fen);
+    let last: Key[] | undefined = steps[base].last;
     for (const san of extra) {
       const m = c.move(san);
       last = [m.from as Key, m.to as Key];
     }
     return { chess: c, fen: c.fen(), last };
-  }, [steps, n, extra]);
+  }, [steps, base, extra]);
   const botTurn = phase === 'free' && !free.chess.isGameOver() && free.chess.turn() !== user;
 
   // Opponent replies by itself; reaching the end finishes the line.
@@ -145,6 +147,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   function start(id: string) {
     talk('start');
     setExtra([]);
+    setFromStart(false);
     setBotSearch(null);
     setBotScore(undefined);
     setLineId(id);
@@ -279,7 +282,21 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
   const accuracy = stats && stats.right + stats.wrong ? Math.round((100 * stats.right) / (stats.right + stats.wrong)) : null;
   const idx = rep.lines.indexOf(line);
   const next = rep.lines.length > 1 ? rep.lines[(idx + 1) % rep.lines.length] : null;
-  const allMoves = [...line.moves, ...extra];
+  const allMoves = fromStart ? extra : [...line.moves, ...extra];
+  const possible = phase === 'free' ? stillPossible(data.repertoires, allMoves, user) : [];
+  function drillOpening(r: Repertoire, lineId: string) {
+    if (r.id === rep.id) start(lineId);
+    else actions.selectRep(r.id);
+  }
+  function playBot() {
+    setExtra([]);
+    setBotSearch(null);
+    setBotScore(undefined);
+    setMiss(null);
+    setFromStart(true);
+    setPhase('free');
+    talk('free');
+  }
   const lastOpp = ply > 0 && !userTurn(ply - 1) ? moveLabel(ply - 1, line.moves[ply - 1]) : null;
 
   return (
@@ -324,6 +341,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           </button>
           <button type="button" className="btn" onClick={() => next && start(next.id)} disabled={!next}>
             Next line
+          </button>
+          <button type="button" className="btn" onClick={playBot}>
+            Play the bot from move 1
           </button>
           <button type="button" className="btn ghost" onClick={() => setFlipped((f) => !f)}>
             Flip board
@@ -383,6 +403,26 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           </div>
         )}
         {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} />}
+        {phase === 'free' && possible.length > 0 && (
+          <div className="panel">
+            <span className="panel-title">
+              {possible.length} opening{possible.length > 1 ? 's' : ''} for {sideName(user)} still possible
+            </span>
+            <ul className="possible">
+              {possible.slice(0, 12).map(({ rep: r, line: l, count }) => (
+                <li key={r.id}>
+                  <span>
+                    {r.name} <span className="muted small">{count} line{count > 1 ? 's' : ''}</span>
+                  </span>
+                  <button type="button" className="btn ghost small" onClick={() => drillOpening(r, l.id)}>
+                    Drill
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {possible.length > 12 && <p className="muted small">…and {possible.length - 12} more. Search for them in the opening menu.</p>}
+          </div>
+        )}
 
         <div className="panel">
           <span className="panel-title">Moves</span>

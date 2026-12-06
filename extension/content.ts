@@ -2,7 +2,7 @@
 // URL on every page update because chess.com navigates without reloading. It reads the move list and draws a small
 // panel. It never clicks, moves pieces or presses undo, and has no engine: book lookup only.
 import type { Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
+import { isBotGame, judge, makeBook, possibleText, reviewUrl, type Book, type Color, type Verdict } from './coach.ts';
 import { SELECTORS as S } from './selectors.ts';
 
 declare const chrome: {
@@ -36,6 +36,7 @@ root.innerHTML = `<style>
   .box[data-tone=off] .text { color: #AEB6C6; }
   .title { cursor: move; user-select: none; touch-action: none; font: 600 11px/1.2 'Space Grotesk', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #AEB6C6; margin-bottom: 4px; }
   .text { font-weight: 600; } .hint { margin-top: 4px; color: #E8ECF4; }
+  .possible { margin-top: 6px; color: #3DD9FF; font-size: 12px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; }
   label { color: #AEB6C6; font-size: 12px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
   button { background: #C6FF3D; color: #0B0D12; border: 0; border-radius: 6px; padding: 6px 10px; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; }
@@ -46,6 +47,7 @@ root.innerHTML = `<style>
   <div class="title" title="Drag to move">Gambit Lab · Bot Coach</div>
   <div class="text" role="status" aria-live="polite"></div>
   <div class="hint" hidden></div>
+  <div class="possible" hidden></div>
   <div class="row">
     <label><input type="checkbox" class="hints"> Hints (piece type only)</label>
     <button type="button" class="review" hidden>Open full review in Gambit Lab</button>
@@ -70,8 +72,8 @@ title.addEventListener('pointerdown', (e) => {
 });
 
 let shown = '';
-function render(v: Verdict, gameOver: boolean, botGame: boolean) {
-  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review]);
+function render(v: Verdict, gameOver: boolean, botGame: boolean, possible = '') {
+  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review, possible]);
   if (key === shown) return;
   shown = key;
   box.dataset.tone = v.tone;
@@ -79,6 +81,9 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean) {
   const hint = $<HTMLElement>('.hint');
   hint.hidden = !(stored.hints && v.hint);
   hint.textContent = v.hint ?? '';
+  const poss = $<HTMLElement>('.possible');
+  poss.hidden = !possible;
+  poss.textContent = possible;
   $<HTMLElement>('.row').hidden = !botGame;
   hintsBox.checked = stored.hints;
   reviewBtn.hidden = !gameOver;
@@ -105,13 +110,15 @@ function update() {
   const user = userColor();
   review = result ? reviewUrl(stored.labUrl, sans, result) : '';
   let v: Verdict;
+  let possible = '';
   try {
     if (book?.user !== user) book = makeBook(stored.reps, user);
     v = judge(book, sans);
+    if (!result) possible = possibleText(stored.reps, sans, user);
   } catch {
     v = { tone: 'off', text: "Off: couldn't read the move list. chess.com may have changed its page (see selectors.ts)." };
   }
-  render(v, !!result, true);
+  render(v, !!result, true, possible);
 }
 
 let pending = false;

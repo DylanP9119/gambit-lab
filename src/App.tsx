@@ -43,10 +43,11 @@ export function App() {
     if (mode === 'repertoires' || mode === 'games') engine?.stop(); // no board on that screen
   }, [mode, engine]);
 
-  // Bot Coach extension (your own repertoires only, not the gambit list): its script on this page (extension/public/sync.js) keeps a copy of the repertoires.
+  // Bot Coach extension: its script on this page (extension/public/sync.js) keeps a copy of the repertoires. It checks moves
+  // against your own ones only (own: true); the gambits and traps are sent too, for its "still possible" list of names.
   useEffect(() => {
     if (!data) return;
-    const send = () => postMessage({ type: 'gambit-lab-repertoires', reps: data.repertoires.filter(isOwn).map(({ id, name, color, lines }) => ({ id, name, color, lines })) }, location.origin);
+    const send = () => postMessage({ type: 'gambit-lab-repertoires', reps: data.repertoires.map((r) => ({ id: r.id, name: r.name, color: r.color, lines: r.lines, rank: r.rank, folder: r.folder, own: isOwn(r) })) }, location.origin);
     const onHello = (e: MessageEvent) => e.source === window && e.data?.type === 'gambit-lab-coach-hello' && send();
     send();
     addEventListener('message', onHello);

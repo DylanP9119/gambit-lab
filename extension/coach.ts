@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { REPORT_PLIES, closestRep } from '../src/game.ts';
 import { movetext } from '../src/pgn.ts';
-import { epd, repertoireMoves, type Repertoire } from '../src/repertoire.ts';
+import { epd, repertoireMoves, stillPossible, type Repertoire } from '../src/repertoire.ts';
 
 // The hard gate: chess.com computer games only. Everything else (live, daily, online, analysis) gets nothing.
 export function isBotGame(href: string): boolean {
@@ -17,7 +17,8 @@ export interface Book {
 }
 
 export function makeBook(reps: Repertoire[], user: Color): Book {
-  const mine = reps.filter((r) => r.color === user);
+  // Older copies have no own flag: those held only your own repertoires.
+  const mine = reps.filter((r) => r.color === user && (r as { own?: boolean }).own !== false);
   const moves = new Map<string, Set<string>>();
   for (const r of mine) for (const [k, s] of repertoireMoves(r)) moves.set(k, new Set([...(moves.get(k) ?? []), ...s]));
   return { user, reps: mine, moves };
@@ -54,6 +55,14 @@ export function judge(book: Book, sans: string[]): Verdict {
   const name = closestRep(book.reps, sans)!.name;
   const text = yours(sans.length - 1) ? `Book move ✓ · ${name}` : `The bot stayed in book · ${name}`;
   return book.moves.has(epd(c.fen())) ? { tone: 'ok', text } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
+}
+
+// Names only, never moves: which of the openings for your side the game can still turn into.
+export function possibleText(reps: Repertoire[], sans: string[], user: Color, max = 5): string {
+  if (sans.length >= REPORT_PLIES) return '';
+  const names = stillPossible(reps, sans, user).map((x) => x.rep.name);
+  if (!names.length) return '';
+  return `Still possible: ${names.slice(0, max).join(', ')}${names.length > max ? ` (+${names.length - max} more)` : ''}`;
 }
 
 export const reviewUrl = (labUrl: string, sans: string[], result: string) =>

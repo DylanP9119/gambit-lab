@@ -295,3 +295,5 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 @media (prefers-reduced-motion: reduce) { .gambo-bubble p { animation: none; } }
 .rep-select { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; max-width: 100%; }
 .rep-select .rep-filter { width: 12em; min-width: 0; }
+.possible { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.possible li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
