@@ -53,7 +53,7 @@ async function load(): Promise<Data> {
   const order = (r: Repertoire) => r.rank ?? (r.folder ? 0.5 : 0);
   const repertoires: Repertoire[] = (await d.getAll('repertoires')).sort((a: Repertoire, b: Repertoire) => order(a) - order(b));
   const stats = Object.fromEntries((await d.getAll('stats')).map((s: Stats) => [s.repId, s]));
-  const repId: string = (await d.get('meta', 'repId')) ?? repertoires[0]?.id ?? '';
+  const repId: string = (await d.get('meta', 'repId')) ?? '';
   return { repertoires, stats, repId };
 }
 

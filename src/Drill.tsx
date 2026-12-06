@@ -40,9 +40,10 @@ export function Drill(props: EngineProps & { data: Data; actions: Actions; start
     return (
       <main className="main">
         <section className="left">
-          <h1>Nothing to drill</h1>
+          <h1>{rep ? 'Nothing to drill' : 'Pick an opening'}</h1>
+          <RepSelect data={data} actions={actions} />
           <p className="muted">
-            {rep ? `“${rep.name}” has no lines yet.` : 'No repertoire selected.'} Add lines in <a href="#repertoires">Repertoires</a> or from
+            {rep ? `“${rep.name}” has no lines yet. Add lines in ` : 'Or build your own in '}<a href="#repertoires">Repertoires</a> or from
             the <a href="#explore">Explore tree</a>.
           </p>
         </section>
@@ -212,17 +213,14 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     pulse('flash');
   }
 
-  // Engine: eval only while playing (lines hidden), book vs your move after a miss, full lines when done.
+  // Engine: off while you drill; it only compares book vs your move after a miss, and picks the bot's moves.
   const search =
     phase === 'miss' && miss
       ? { fen: miss.fenBefore, moves: [miss.bookUci, miss.uci], depth: MISS_DEPTH }
-      : phase === 'free'
-        ? botTurn && botSearch === free.fen
-          ? { fen: free.fen, depth: BOT_DEPTH }
-          : null
-        : { fen: phase === 'done' ? steps[n].fen : fen };
+      : phase === 'free' && botTurn && botSearch === free.fen
+        ? { fen: free.fen, depth: BOT_DEPTH }
+        : null;
   const lines = useSearch(engineProps, search && !new Chess(search.fen).isGameOver() ? search : null);
-  const searchFen = search?.fen ?? free.fen;
 
   // The engine finished the bot's search: pick a move from its lines.
   useEffect(() => {
@@ -236,7 +234,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines[0]?.depth, botSearch, free.fen]);
-  const top = lines[0];
   const turnOf = (f: string) => f.split(' ')[1] as 'w' | 'b';
 
   const config = useMemo<Config>(() => {
@@ -308,6 +305,15 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           </div>
           <div className="title-side">
             <RepSelect data={data} actions={actions} />
+            {rep.lines.length > 1 && (
+              <select className="select" value={line.id} onChange={(e) => start(e.target.value)} aria-label="Line">
+                {rep.lines.map((l, i) => (
+                  <option key={l.id} value={l.id}>
+                    {i + 1}. {l.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <span className="muted small">
               Line {idx + 1} of {rep.lines.length}{accuracy != null && ` · ${accuracy}% accuracy`}
             </span>
@@ -321,7 +327,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
                 ? yourLine && forWhite(yourLine.score, turnOf(miss.fenBefore))
                 : phase === 'free'
                   ? botScore
-                  : top && forWhite(top.score, turnOf(searchFen))
+                  : undefined
             }
             flipped={(user === 'w') === flipped}
           />
@@ -400,14 +406,13 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
         {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} />}
 
         <EnginePanel status={engineStatus(engineProps.engineState, lines)}>
-          {phase === 'play' || phase === 'free' ? (
-            <p className="muted">
-              {phase === 'play' ? 'Lines are hidden while you drill. They appear after a mistake and when the line is done.' : 'Lines are hidden while you play. Review the game afterwards for the full analysis.'}
-            </p>
-          ) : phase === 'miss' && miss ? (
+          {phase === 'miss' && miss ? (
             <EngineLines fen={miss.fenBefore} lines={lines} tags={{ [miss.bookUci]: 'book', [miss.uci]: 'yours' }} />
           ) : (
-            <EngineLines fen={steps[n].fen} lines={lines} />
+            <p className="muted">
+              Stockfish rests while you drill, to save your CPU. It only checks a move you get wrong. For a full analysis, play on and
+              review the game.
+            </p>
           )}
         </EnginePanel>
 
@@ -449,6 +454,7 @@ export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
   const folders = [...new Set(data.repertoires.flatMap((r) => r.folder ?? []))];
   return (
     <select className="select" value={data.repId} onChange={(e) => actions.selectRep(e.target.value)} aria-label="Repertoire">
+      <option value="">Select an opening…</option>
       {data.repertoires.filter(isOwn).map(option)}
       {folders.map((f) => (
         <optgroup key={f} label={f}>
