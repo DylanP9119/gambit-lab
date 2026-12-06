@@ -33,8 +33,11 @@ export interface Verdict {
 
 const PIECE: Record<string, string> = { N: 'a knight move', B: 'a bishop move', R: 'a rook move', Q: 'a queen move', K: 'a king move', O: 'castling' };
 
-// Judges the moves so far. It only speaks about a move after it was played and never names a move to play.
-// Throws on an illegal move (a misread move list).
+// Piece types of the book moves, never the squares: "a knight move or a pawn move".
+const pieces = (moves: Set<string>) => [...new Set([...moves].map((m) => PIECE[m[0]] ?? 'a pawn move'))].join(' or ');
+
+// Judges the moves so far. After a wrong move it names the book move (bot games only, so that's allowed: see README).
+// Before your move it gives only the piece type, as an optional hint. Throws on an illegal move (a misread move list).
 export function judge(book: Book, sans: string[]): Verdict {
   const side = book.user === 'w' ? 'White' : 'Black';
   if (!book.reps.length) return { tone: 'off', text: `No ${side} repertoire yet. Open Gambit Lab once so the coach can load your lines.` };
@@ -47,15 +50,17 @@ export function judge(book: Book, sans: string[]): Verdict {
     if (known?.has(san)) continue;
     if (!known) return { tone: 'off', text: 'Off: your prepared line ends here.' };
     if (!yours(i)) return { tone: 'off', text: 'Off: the bot left your lines.' };
-    if (i < sans.length - 1) return { tone: 'off', text: 'Off: you left your lines.' };
-    const hint = `Think about ${[...new Set([...known].map((m) => PIECE[m[0]] ?? 'a pawn move'))].join(' or ')}.`;
-    return { tone: 'warn', text: "Not in your opening. Use chess.com's undo and try again.", hint };
+    const right = [...known].join(' or ');
+    if (i < sans.length - 1) return { tone: 'off', text: `Off: you left your lines at move ${Math.floor(i / 2) + 1} (book: ${right}).` };
+    return { tone: 'warn', text: `Not in your opening. The book move is ${right}. Use chess.com's undo and try again.` };
   }
-  if (!sans.length) return { tone: 'ok', text: book.user === 'w' ? 'Coach on. Your move.' : "Coach on. Waiting for the bot's first move." };
+  const next = book.moves.get(epd(c.fen()));
+  const hint = next && yours(sans.length) ? `Hint: think about ${pieces(next)}.` : undefined;
+  if (!sans.length) return { tone: 'ok', text: book.user === 'w' ? 'Coach on. Your move.' : "Coach on. Waiting for the bot's first move.", hint };
   // Repertoire name only: line names can spell out later moves.
   const name = closestRep(book.reps, sans)!.name;
   const text = yours(sans.length - 1) ? `Book move ✓ · ${name}` : `The bot stayed in book · ${name}`;
-  return book.moves.has(epd(c.fen())) ? { tone: 'ok', text } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
+  return next ? { tone: 'ok', text, hint } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
 }
 
 export interface Possible {

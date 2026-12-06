@@ -36,20 +36,24 @@ test('book moves, across every repertoire of your colour', () => {
   assert.equal(judge(black, play('e4 c6')).tone, 'ok');
 });
 
-test('a wrong move gets a warning and a piece-type hint, never the move', () => {
+test('a wrong move gets the book move; the hint before your move is the piece type only', () => {
   const v = judge(white, play('e4 e5 Nf3 Nc6 Nc3'));
   assert.equal(v.tone, 'warn');
-  assert.equal(v.text, "Not in your opening. Use chess.com's undo and try again.");
-  assert.equal(v.hint, 'Think about a bishop move.');
-  assert.equal(judge(black, play('e4 e5')).hint, 'Think about a pawn move.');
-  for (const sans of [play('e4 e5 Nf3 Nc6 Nc3'), play('e4 e5'), play('e4 c6 d4 d5 e5 Nd7')]) {
-    const w = judge(sans.length % 2 ? white : black, sans);
-    assert.doesNotMatch(`${w.text} ${w.hint}`, /[a-h][1-8]|Bc4|Bf5/);
+  assert.equal(v.text, "Not in your opening. The book move is Bc4. Use chess.com's undo and try again.");
+  assert.equal(judge(white, play('e4 e5 Nf3 Nc6 Nc3 Nf6')).text, 'Off: you left your lines at move 3 (book: Bc4).');
+  // Hints: before your move, piece type only, never a square.
+  assert.equal(judge(white, play('e4 e5 Nf3 Nc6')).hint, 'Hint: think about a bishop move.');
+  assert.equal(judge(black, play('e4')).hint, 'Hint: think about a pawn move.');
+  assert.equal(judge(white, []).hint, 'Hint: think about a pawn move.');
+  assert.equal(judge(white, play('e4')).hint, undefined); // the bot's turn
+  for (const sans of [play('e4 e5 Nf3 Nc6'), play('e4'), play('e4 c6 d4 d5 e5')]) {
+    const h = judge(sans.length % 2 ? black : white, sans).hint ?? '';
+    assert.doesNotMatch(h, /[a-h][1-8]/);
   }
 });
 
 test('the coach turns off when the game leaves the opening', () => {
-  assert.equal(judge(white, play('e4 e5 Nf3 Nc6 Nc3 Nf6')).text, 'Off: you left your lines.');
+  assert.equal(judge(white, play('e4 e5 Nf3 Nc6 Nc3 Nf6')).text, 'Off: you left your lines at move 3 (book: Bc4).');
   assert.equal(judge(white, play('e4 d5')).text, 'Off: the bot left your lines.');
   const pianissimo = play('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 a4 Ba7 h3');
   assert.match(judge(white, pianissimo).text, /end of your prepared line/);

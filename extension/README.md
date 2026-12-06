@@ -1,12 +1,12 @@
 # Gambit Lab Bot Coach (Firefox and Chrome extension)
 
 A live opening check for **chess.com bot games only**. After each of your moves it says whether the move was in your
-Gambit Lab repertoire. It never shows a move to play.
+Gambit Lab repertoire, and after a wrong move, which move the book plays. No engine, no best move, no arrows.
 
 - In book: green "Book move ✓" and the repertoire's name.
-- Not in book: orange "Not in your opening. Use chess.com's undo and try again." No best move, no arrows, no engine
-  lines, no "the book move was X".
-- Optional hint (tick "Hints" in the panel): the piece type only, e.g. "Think about a knight move". Never a square.
+- Not in book: orange "Not in your opening. The book move is Bc4. Use chess.com's undo and try again."
+- Optional hint (tick "Hint before your move"): on your turn, the piece type only, e.g. "Hint: think about a knight
+  move". Never a square.
 - It turns itself off once the game leaves the opening: when you or the bot leave your lines, when your prepared line
   ends, or after move 15, whichever comes first.
 - "N openings still possible" (cyan dropdown): the openings for your side in Gambit Lab (yours, the traps and the

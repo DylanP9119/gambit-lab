@@ -53,7 +53,7 @@ root.innerHTML = `<style>
   <div class="hint" hidden></div>
   <select class="possible" aria-label="Openings still possible" hidden></select>
   <div class="row">
-    <label><input type="checkbox" class="hints"> Hints (piece type only)</label>
+    <label><input type="checkbox" class="hints"> Hint before your move</label>
     <button type="button" class="review" hidden>Open full review in Gambit Lab</button>
   </div>
 </div>`;
@@ -62,7 +62,13 @@ const box = $<HTMLElement>('.box');
 const hintsBox = $<HTMLInputElement>('.hints');
 const reviewBtn = $<HTMLButtonElement>('.review');
 let review = ''; // URL for the button, set only once the game is over
-hintsBox.addEventListener('change', () => ext.storage.local.set({ hints: hintsBox.checked }));
+// Show or hide the hint at once; saving it is only so it's remembered next time.
+hintsBox.addEventListener('change', () => {
+  stored.hints = hintsBox.checked;
+  shown = '';
+  schedule();
+  ext.storage.local.set({ hints: hintsBox.checked });
+});
 reviewBtn.addEventListener('click', () => review && window.open(review, '_blank', 'noopener'));
 const pick = $<HTMLSelectElement>('.possible');
 pick.addEventListener('change', () => {
