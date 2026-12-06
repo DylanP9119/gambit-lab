@@ -1,4 +1,4 @@
-// Gambo, the gambit-loving knight who talks to you during drills. Fixed lines per event, so it works offline and
+// Gambo, the gambit-loving pawn who talks to you during drills. Fixed lines per event, so it works offline and
 // never makes up chess advice: the facts stay in the cards next to him, Gambo only reacts.
 export type GamboEvent = 'start' | 'book' | 'sac' | 'miss' | 'perfect' | 'trap' | 'done' | 'free' | 'win' | 'lose' | 'draw';
 
