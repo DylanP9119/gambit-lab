@@ -9,15 +9,17 @@ import { forWhite, formatScore, pvToSan, type PvLine, type Score } from './uci.t
 import { editorFen, positionError } from './position.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { explainMove, hangs } from './mistakes.ts';
-import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, type Row, type Grade } from './game.ts';
+import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, moveAccuracy, accuracy, type Row, type Grade } from './game.ts';
 import { fetchMasters, games, useMasters, type ExplorerData } from './masters.ts';
 import { readBoard, toPlacement, fromPlacement, boardIndex, makeTemplate, type Detected, type PieceType } from './vision.ts';
 import { fileToImg, builtInTemplates } from './snapImage.ts';
 import { loadTemplates, learnTemplates, type Data, type Actions } from './store.ts';
 import { RepSelect } from './Drill.tsx';
-import { EngineLines, EnginePanel, SpareTrays, engineStatus, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
+import { EngineLines, EnginePanel, SpareTrays, dests, engineStatus, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
 
-const EVAL_DEPTH = 16; // per position in the move-by-move pass: quick, and enough to flag real mistakes
+// Per position in the move-by-move pass. 12 takes about 0.2 s a position (16 took 1-5 s, so a 40-move game took
+// minutes) and still flags real mistakes.
+const EVAL_DEPTH = 12;
 const COMPARE_DEPTH = 20;
 
 interface Shot {
@@ -355,17 +357,15 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
   }, [rs]);
   const opening = masters.list.map((d) => d.opening).filter(Boolean).at(-1);
 
-  // Stockfish: every position around a move that isn't book, then book move vs yours where you left your repertoire.
+  // Stockfish: every position of the game (for accuracy too), started at once rather than after the masters lookups;
+  // then book move vs yours where you left your repertoire.
   const bookSan = exit?.kind === 'left-rep' ? exit.row.repMoves![0] : undefined;
   const bookUci = bookSan && uciOf(exit!.row.fenBefore, bookSan);
   const jobs = useMemo(() => {
-    if (!masters.done) return [];
-    const need = new Set<number>();
-    rs.forEach((r, i) => !isBook(r) && need.add(i).add(i + 1));
-    const out: Search[] = [...need].filter((i) => !new Chess(fens[i]).isGameOver()).sort((a, b) => a - b).map((i) => ({ fen: fens[i], depth: EVAL_DEPTH }));
+    const out: Search[] = fens.filter((f) => !new Chess(f).isGameOver()).map((fen) => ({ fen, depth: EVAL_DEPTH }));
     if (exit && bookUci) out.push({ fen: exit.row.fenBefore, moves: [bookUci, exit.row.uci], depth: COMPARE_DEPTH });
     return out;
-  }, [masters.done, rs, fens, exit, bookUci]);
+  }, [fens, exit, bookUci]);
   const [results, setResults] = useState(new Map<string, PvLine[]>());
   const next = jobs.find((j) => !results.has(searchKey(j)));
   useSearch(engineProps, next ?? null);
@@ -394,6 +394,16 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
       ? grade({ before: a, after: b, second: second && forWhite(second.score, mover(r)), mover: mover(r), best: bestAt(i)?.pv[0] === r.uci, sacrifice: sacrifices[i] })
       : null;
   });
+  // Accuracy per side once every position is in.
+  const evalsDone = !next || next.moves;
+  const acc = (mine: boolean) =>
+    accuracy(rs.flatMap((r, i) => {
+      const [a, b] = [evalAt(i), evalAt(i + 1)];
+      return r.mine === mine && a && b ? [moveAccuracy(a, b, mover(r))] : [];
+    }));
+  const [youAcc, themAcc] = evalsDone ? [acc(true), acc(false)] : [];
+  // Your mistakes and blunders, for "Retry your mistakes".
+  const misses = evalsDone ? rs.flatMap((r, i) => (r.mine && (grades[i] === 'Mistake' || grades[i] === 'Blunder') && linesAt(i)?.length ? [i] : [])) : [];
   const yourBook = rs.filter((r) => r.mine && isBook(r) && (!exit || r.ply < exit.row.ply)).length;
   const yourGrades = rs.flatMap((r, i) => (r.mine && grades[i] ? [grades[i]!] : []));
   const line = closestLine(rep, sans);
@@ -451,8 +461,14 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
                 </span>
               ) : null;
             })}
-            {masters.done && next && <span className="stat">Stockfish {jobs.indexOf(next) + 1}/{jobs.length}…</span>}
+            {next && <span className="stat">Stockfish {jobs.indexOf(next) + 1}/{jobs.length}…</span>}
           </div>
+          {youAcc != null && (
+            <p className="accuracy">
+              Accuracy: <strong className="mono">you {youAcc.toFixed(1)}</strong>
+              {themAcc != null && <span className="mono muted"> · opponent {themAcc.toFixed(1)}</span>}
+            </p>
+          )}
           <div className="controls">
             {line && (
               <button type="button" className="btn primary" onClick={() => onDrill(line.id)}>
@@ -465,6 +481,8 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
         </div>
       </div>
 
+      {misses.length > 0 && <RetryMistakes key={misses.join()} rs={rs} fens={fens} misses={misses} linesAt={linesAt} grades={grades} />}
+
       <div className="panel">
         <div className="panel-head">
           <span className="panel-title">Move by move</span>
@@ -474,6 +492,106 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
         ))}
       </div>
     </>
+  );
+}
+
+// "Retry your mistakes": for each of your mistakes and blunders, the opponent's move that led there is played again,
+// then you look for the best move. Any move Stockfish rates as good as its best (within 2% win chance) counts.
+function RetryMistakes({ rs, fens, misses, linesAt, grades }: { rs: Row[]; fens: string[]; misses: number[]; linesAt: (i: number) => PvLine[] | undefined; grades: (Grade | null)[] }) {
+  const [k, setK] = useState(0);
+  const [tried, setTried] = useState<{ san: string; ok: boolean; fen: string; last: Key[] } | null>(null);
+  const [reveal, setReveal] = useState(false);
+  const [shown, setShown] = useState(false); // false: the position before the opponent's move, for the replay
+  const i = misses[k];
+  const r = rs[i];
+  const side = r.ply % 2 ? 'b' : 'w';
+  const lines = linesAt(i) ?? [];
+  const best = lines[0];
+  const bestSan = best && pvToSan(fens[i], best.pv.slice(0, 1))[0];
+  const prev = i > 0 ? rs[i - 1] : undefined;
+
+  useEffect(() => {
+    setShown(false);
+    const t = setTimeout(() => setShown(true), 600);
+    return () => clearTimeout(t);
+  }, [k]);
+
+  function go(to: number) {
+    setK(to);
+    setTried(null);
+    setReveal(false);
+  }
+
+  function onMove(orig: Key, dest: Key) {
+    const m = new Chess(fens[i]).move({ from: orig, to: dest, promotion: 'q' });
+    const uci = m.from + m.to + (m.promotion ?? '');
+    const wp = (l: PvLine) => moveAccuracy(forWhite(best.score, side), forWhite(l.score, side), side);
+    const line = lines.find((l) => l.pv[0] === uci);
+    const ok = uci === best.pv[0] || (!!line && wp(line) >= 90);
+    setTried({ san: m.san, ok, fen: ok ? m.after : fens[i], last: [orig, dest] });
+  }
+
+  const config = useMemo<Config>(() => {
+    const fen = tried?.ok ? tried.fen : shown || !prev ? fens[i] : fens[i - 1];
+    const chess = new Chess(fen);
+    const mine = shown && !tried?.ok;
+    const shapes = reveal && best ? [{ orig: best.pv[0].slice(0, 2) as Key, dest: best.pv[0].slice(2, 4) as Key, brush: 'lime' }] : [];
+    return {
+      fen,
+      orientation: side === 'w' ? 'white' : 'black',
+      turnColor: chess.turn() === 'w' ? 'white' : 'black',
+      lastMove: tried?.ok ? tried.last : shown && prev ? ([prev.uci.slice(0, 2), prev.uci.slice(2, 4)] as Key[]) : undefined,
+      check: chess.inCheck(),
+      viewOnly: false,
+      movable: { free: false, color: mine ? (side === 'w' ? 'white' : 'black') : undefined, dests: mine ? dests(chess) : new Map(), events: { after: onMove } },
+      drawable: { autoShapes: shapes },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, shown, tried, reveal]);
+
+  return (
+    <div className="panel retry">
+      <div className="panel-head">
+        <span className="panel-title">
+          Retry your mistakes · {k + 1} of {misses.length}
+        </span>
+      </div>
+      <div className="retry-body">
+        <div className="report-board">
+          <Board key={i} config={config} />
+        </div>
+        <div className="retry-side">
+          <p>
+            {prev ? `After ${moveLabel(i - 1, prev.san)}, you` : 'You'} played <strong className="mono">{moveLabel(i, r.san)}</strong> ({grades[i]?.toLowerCase()}).
+            Find a better move.
+          </p>
+          {tried &&
+            (tried.ok ? (
+              <p className="ok">✓ {tried.san} is the best move here.</p>
+            ) : (
+              <p className="warn-text">{tried.san} isn't the best. Try again.</p>
+            ))}
+          {reveal && bestSan && <p>Best: <strong className="mono">{bestSan}</strong></p>}
+          <div className="controls">
+            {tried && !tried.ok && (
+              <button type="button" className="btn" onClick={() => setTried(null)}>
+                Try again
+              </button>
+            )}
+            {!reveal && (
+              <button type="button" className="btn ghost" onClick={() => setReveal(true)}>
+                Show the best move
+              </button>
+            )}
+            {k + 1 < misses.length && (
+              <button type="button" className="btn primary" onClick={() => go(k + 1)}>
+                Next mistake
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

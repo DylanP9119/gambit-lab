@@ -306,3 +306,9 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .captured .cg-wrap piece.black { filter: drop-shadow(0 0 1px #AEB6C6) drop-shadow(0 0 1px #AEB6C6); } /* black on the dark page */
 .captured .cg-wrap piece.last { margin-right: -2px; }
 .captured .lead { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 8px; }
+.accuracy { margin: 4px 0 0; font-size: 15px; }
+.accuracy strong { color: var(--lime); }
+.warn-text { color: var(--orange); font-weight: 600; }
+.retry-body { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.retry-body .report-board { flex: 0 1 320px; }
+.retry-side { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }

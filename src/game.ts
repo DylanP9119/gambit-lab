@@ -169,3 +169,13 @@ export function closestRep(reps: Repertoire[], sans: string[]): Repertoire | und
   }
   return best;
 }
+
+// Accuracy of one move from the win-chance drop, as lichess computes it: 100 for no loss, about 50 for a 16-point drop.
+export function moveAccuracy(before: Score, after: Score, mover: 'w' | 'b'): number {
+  const wp = (s: Score) => (mover === 'w' ? whitePercent(s) : 100 - whitePercent(s));
+  const drop = Math.max(0, wp(before) - wp(after));
+  return Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * drop) - 3.1669));
+}
+
+// A side's overall accuracy: the average over its moves (undefined with no moves).
+export const accuracy = (moves: number[]) => (moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : undefined);
