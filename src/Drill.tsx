@@ -288,6 +288,12 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     if (r.id === rep.id) start(lineId);
     else actions.selectRep(r.id);
   }
+  // Take back your last move (and the bot's reply to it), so it's your move again.
+  function undo() {
+    const theirs = extra.length && (free.chess.turn() === user) ? 2 : 1;
+    setBotSearch(null);
+    setExtra((x) => x.slice(0, Math.max(0, x.length - theirs)));
+  }
   function playBot() {
     setExtra([]);
     setBotSearch(null);
@@ -310,6 +316,9 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             <h1>{line.name}</h1>
           </div>
           <div className="title-side">
+            <button type="button" className="btn primary" onClick={playBot}>
+              Play the bot from move 1
+            </button>
             <RepSelect data={data} actions={actions} />
             {rep.lines.length > 1 && (
               <select className="select" value={line.id} onChange={(e) => start(e.target.value)} aria-label="Line">
@@ -341,9 +350,6 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
           </button>
           <button type="button" className="btn" onClick={() => next && start(next.id)} disabled={!next}>
             Next line
-          </button>
-          <button type="button" className="btn" onClick={playBot}>
-            Play the bot from move 1
           </button>
           <button type="button" className="btn ghost" onClick={() => setFlipped((f) => !f)}>
             Flip board
@@ -402,7 +408,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
             </div>
           </div>
         )}
-        {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} />}
+        {phase === 'free' && <FreePlay chess={free.chess} botTurn={botTurn} user={user} moves={allMoves} onBack={() => start(line.id)} onUndo={undo} canUndo={extra.some((_, i) => (base + i) % 2 === (user === 'w' ? 0 : 1))} />}
         {phase === 'free' && possible.length > 0 && (
           <div className="panel">
             <span className="panel-title">
@@ -481,7 +487,7 @@ export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
 }
 
 // Status card while playing on against the bot, and the result with a link to the full review.
-function FreePlay({ chess, botTurn, user, moves, onBack }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void }) {
+function FreePlay({ chess, botTurn, user, moves, onBack, onUndo, canUndo }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void; onUndo: () => void; canUndo: boolean }) {
   const over = chess.isGameOver();
   const result = chess.isCheckmate() ? (chess.turn() === user ? 'Checkmate. The bot wins.' : 'Checkmate. You win! ✓') : 'Draw.';
   const review = `#snap?pgn=${encodeURIComponent(movetext(moves))}&color=${user}`;
@@ -490,6 +496,9 @@ function FreePlay({ chess, botTurn, user, moves, onBack }: { chess: Chess; botTu
       <span className="card-title">{over ? result : botTurn ? 'Bot is thinking…' : `Your move, ${sideName(user)}`}</span>
       {!over && <p>Playing on against a bot of about 1500. It follows master games while the opening is well known, then plays on its own.</p>}
       <div className="controls">
+        <button type="button" className="btn" onClick={onUndo} disabled={!canUndo}>
+          Undo move
+        </button>
         <a className="btn primary" href={review}>
           Review this game
         </a>
