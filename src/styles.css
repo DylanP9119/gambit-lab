@@ -293,3 +293,5 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .gambo-close:hover { color: var(--text); }
 .gambo-back { align-self: flex-start; }
 @media (prefers-reduced-motion: reduce) { .gambo-bubble p { animation: none; } }
+.rep-select { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; max-width: 100%; }
+.rep-select .rep-filter { width: 12em; min-width: 0; }

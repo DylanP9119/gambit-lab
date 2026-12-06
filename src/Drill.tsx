@@ -186,7 +186,7 @@ function DrillRep({ rep, data, actions, startLine, ...engineProps }: EngineProps
     if (m.san === book) {
       actions.tally(rep.id, true);
       setGood({ label: moveLabel(ply, m.san), note: noteFor(rep, fen, m.san) });
-      talk((hangs(fen, m.san)?.gain ?? 0) >= 2 ? 'sac' : 'book');
+      if ((hangs(fen, m.san)?.gain ?? 0) >= 2) talk('sac');
       sfx('good');
       pulse('glow');
       setPly(ply + 1);
@@ -444,25 +444,42 @@ function EngineFacts({ bookLine, yourLine, fen }: { bookLine?: PvLine; yourLine?
 }
 
 export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
+  const [q, setQ] = useState('');
+  // Accents ignored, so "samisch" finds "Sämisch". The chosen opening always stays in the list.
+  const fold = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const shown = (r: Repertoire) => r.id === data.repId || fold(r.name).includes(fold(q.trim()));
   const option = (r: Repertoire) => (
     <option key={r.id} value={r.id}>
       {r.rank ? `#${r.rank} ` : ''}
       {r.name} ({sideName(r.color)})
     </option>
   );
-  const gambits = data.repertoires.filter((r) => r.rank);
-  const folders = [...new Set(data.repertoires.flatMap((r) => r.folder ?? []))];
+  const reps = data.repertoires.filter(shown);
+  const gambits = reps.filter((r) => r.rank);
+  const folders = [...new Set(reps.flatMap((r) => r.folder ?? []))];
+  const first = reps.find((r) => r.id !== data.repId);
   return (
-    <select className="select" value={data.repId} onChange={(e) => actions.selectRep(e.target.value)} aria-label="Repertoire">
-      <option value="">Select an opening…</option>
-      {data.repertoires.filter(isOwn).map(option)}
-      {folders.map((f) => (
-        <optgroup key={f} label={f}>
-          {data.repertoires.filter((r) => r.folder === f).map(option)}
-        </optgroup>
-      ))}
-      {gambits.length > 0 && <optgroup label="Gambits, most played first">{gambits.map(option)}</optgroup>}
-    </select>
+    <div className="rep-select">
+      <input
+        className="rep-filter"
+        type="search"
+        placeholder="Search openings"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && q && first && (actions.selectRep(first.id), setQ(''))}
+        aria-label="Search openings"
+      />
+      <select className="select" value={data.repId} onChange={(e) => (actions.selectRep(e.target.value), setQ(''))} aria-label="Repertoire">
+        <option value="">{q ? `${reps.filter((r) => r.id !== data.repId).length} found…` : 'Select an opening…'}</option>
+        {reps.filter(isOwn).map(option)}
+        {folders.map((f) => (
+          <optgroup key={f} label={f}>
+            {reps.filter((r) => r.folder === f).map(option)}
+          </optgroup>
+        ))}
+        {gambits.length > 0 && <optgroup label="Gambits, most played first">{gambits.map(option)}</optgroup>}
+      </select>
+    </div>
   );
 }
 

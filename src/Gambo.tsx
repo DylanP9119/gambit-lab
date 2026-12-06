@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const KEY = 'gambit-lab-gambo';
 
-// Gambo's face: a pawn in shades with a gambler's smirk.
+// Gambo's face: a pawn in shades.
 function Face() {
   return (
     <svg className="gambo-face" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
