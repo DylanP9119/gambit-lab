@@ -1,7 +1,7 @@
 import { Chess, type Square } from 'chess.js';
 import { parsePgn, replay } from './pgn.ts';
 import { epd, repertoireMoves, type Line, type Repertoire } from './repertoire.ts';
-import { whitePercent, type Score } from './uci.ts';
+import { forWhite, whitePercent, type Score } from './uci.ts';
 
 export const REPORT_PLIES = 30; // the Bot Coach stops after 15 moves
 export const MIN_MASTER_GAMES = 10; // a move masters played fewer times is a one-off, not theory
@@ -179,6 +179,30 @@ export function moveAccuracy(before: Score, after: Score, mover: 'w' | 'b'): num
 
 // A side's overall accuracy: the average over its moves (undefined with no moves).
 export const accuracy = (moves: number[]) => (moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : undefined);
+
+export const EVAL_DEPTH = 12; // game review: about 0.2 s a position
+
+// One side's accuracy over a game, from the engine's top score at each position (side to move's view, as UCI gives it).
+// Moves with a position not scored yet are left out.
+export function sideAccuracy(sans: string[], side: 'w' | 'b', top: (fen: string) => Score | undefined): number | undefined {
+  const evalOf = (fen: string): Score | undefined => {
+    const c = new Chess(fen);
+    if (c.isCheckmate()) return { cp: c.turn() === 'w' ? -100000 : 100000 };
+    if (c.isGameOver()) return { cp: 0 };
+    const s = top(fen);
+    return s && forWhite(s, c.turn());
+  };
+  const g = new Chess();
+  const out: number[] = [];
+  for (const san of sans) {
+    const mover = g.turn();
+    const before = evalOf(g.fen());
+    g.move(san);
+    const after = evalOf(g.fen());
+    if (mover === side && before && after) out.push(moveAccuracy(before, after, mover));
+  }
+  return accuracy(out);
+}
 
 // Your accuracy in reviewed games, kept in this browser so My games can show it. Key: your colour + the moves.
 const ACC_KEY = 'gambit-lab-accuracy';

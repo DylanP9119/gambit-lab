@@ -1,19 +1,30 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Chess } from "chess.js";
+import { searchKey } from "./engine.ts";
+import type { Score } from "./uci.ts";
 import {
   fetchGames,
   needsWork,
   openingStats,
   type PlayedGame,
 } from "./chesscom.ts";
-import { sideName } from "./ui.tsx";
-import { parseGame, savedAccuracy } from "./game.ts";
+import { sideName, useSearch, type EngineProps } from "./ui.tsx";
+import {
+  parseGame,
+  savedAccuracy,
+  saveAccuracy,
+  sideAccuracy,
+  EVAL_DEPTH,
+} from "./game.ts";
 
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
 const RECENT = 30;
+const AUTO_SINCE = Date.parse("2026-12-06T00:00:00Z");
+const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
-export function Games() {
+export function Games(engineProps: EngineProps) {
   const [user, setUser] = useState(() => localStorage.getItem(USER_KEY) ?? "");
   const [games, setGames] = useState<PlayedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,9 +49,17 @@ export function Games() {
 
   useEffect(() => {
     if (user) load();
-    return () => ctrl.current?.abort();
+    const t = setInterval(() => {
+      const name = localStorage.getItem(USER_KEY); // the last name that loaded
+      if (name && !document.hidden) load(name);
+    }, RECHECK_MS);
+    return () => {
+      clearInterval(t);
+      ctrl.current?.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const reviewing = useAutoReview(games, engineProps);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -148,6 +167,12 @@ export function Games() {
               <span className="panel-title">Recent games</span>
               <span className="mono muted small">newest first</span>
             </div>
+            {reviewing && (
+              <p className="muted small" role="status">
+                Reviewing your game vs {reviewing.game.opponent}: Stockfish{" "}
+                {reviewing.done + 1}/{reviewing.of}…
+              </p>
+            )}
             {games.slice(0, RECENT).map((g) => (
               <div key={g.url} className="row-item">
                 <span
@@ -174,6 +199,41 @@ export function Games() {
       </aside>
     </main>
   );
+}
+
+// Reviews your new games in the background while My games is open, so their accuracy shows up without opening each review.
+// Games from before this feature (Dec 6 2026) are left alone: those you review by hand.
+function useAutoReview(games: PlayedGame[] | null, engineProps: EngineProps) {
+  const [results, setResults] = useState(new Map<string, Score | undefined>());
+  const [, setSaved] = useState(0); // re-render the list once a game's accuracy is saved
+  const todo = (games ?? []).find((g) => {
+    if (g.end < AUTO_SINCE) return false;
+    try {
+      return savedAccuracy(parseGame(g.pgn), g.color) == null;
+    } catch {
+      return false; // a PGN we can't read: nothing to review
+    }
+  });
+  const sans = useMemo(() => (todo ? parseGame(todo.pgn) : []), [todo]);
+  const jobs = useMemo(() => {
+    const c = new Chess();
+    const fens = [c.fen(), ...sans.map((s) => (c.move(s), c.fen()))];
+    return fens.filter((f) => !new Chess(f).isGameOver()).map((fen) => ({ fen, depth: EVAL_DEPTH }));
+  }, [sans]);
+  const next = todo && jobs.find((j) => !results.has(searchKey(j)));
+  useSearch(engineProps, next ?? null);
+  const st = engineProps.engineState;
+  const nextKey = next && searchKey(next);
+  useEffect(() => {
+    if (nextKey && st?.status === 'done' && st.key === nextKey) setResults((m) => new Map(m).set(nextKey, st.lines[0]?.score));
+  }, [st, nextKey]);
+  useEffect(() => {
+    if (!todo || next) return;
+    const acc = sideAccuracy(sans, todo.color, (fen) => results.get(searchKey({ fen, depth: EVAL_DEPTH })));
+    saveAccuracy(sans, todo.color, acc ?? 100); // no moves of yours (resigned at once): nothing lost
+    setSaved((n) => n + 1);
+  }, [todo, next, sans, results]);
+  return todo && next ? { game: todo, done: jobs.indexOf(next), of: jobs.length } : null;
 }
 
 // "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).

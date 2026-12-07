@@ -3,6 +3,8 @@ import { parseInfo, type PvLine } from './uci.ts';
 export const MULTI_PV = 3;
 const MAX_DEPTH = 26; // deep enough for opening study; deeper searches kept every core busy for minutes
 
+const CAP_MS = 4000; // most a search with its own depth may take
+
 export interface Search {
   fen: string;
   moves?: string[]; // UCI searchmoves: only consider these
@@ -51,7 +53,9 @@ export function createEngine(onUpdate: (s: EngineState) => void) {
     finished = null;
     emit({ status: 'thinking', key: searchKey(s), lines: [] });
     send(`position fen ${s.fen}`);
-    send(`go depth ${s.depth ?? MAX_DEPTH}${s.moves?.length ? ` searchmoves ${s.moves.join(' ')}` : ''}`);
+    // A depth-limited search is meant to be quick; with a warm hash some endgames sat for minutes short of their depth.
+    const cap = s.depth ? ` movetime ${CAP_MS}` : '';
+    send(`go depth ${s.depth ?? MAX_DEPTH}${cap}${s.moves?.length ? ` searchmoves ${s.moves.join(' ')}` : ''}`);
   }
 
   worker.onmessage = (e: MessageEvent) => {

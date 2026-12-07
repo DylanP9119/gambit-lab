@@ -40,7 +40,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (mode === 'repertoires' || mode === 'games') engine?.stop(); // no board on that screen
+    if (mode === 'repertoires') engine?.stop(); // no board on that screen (My games runs its own reviews)
   }, [mode, engine]);
 
   // Bot Coach extension: its script on this page (extension/public/sync.js) keeps a copy of the repertoires. It checks moves
@@ -67,7 +67,7 @@ export function App() {
       {mode === 'analysis' ? (
         <Analysis {...engineProps} />
       ) : mode === 'games' ? (
-        <Games />
+        <Games {...engineProps} />
       ) : !data ? (
         <main className="main">
           <p className="muted">Loading your repertoires…</p>

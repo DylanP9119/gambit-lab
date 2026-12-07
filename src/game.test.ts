@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import { STARTERS } from './data/starters.ts';
 import { buildRepertoire } from './repertoire.ts';
-import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, type Row } from './game.ts';
+import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, sideAccuracy, type Row } from './game.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const italian = reps.find((r) => r.id === 'italian-w')!;
@@ -78,4 +78,12 @@ test('accuracy: 100 for a move that keeps the eval, low for a blunder, averaged 
   assert.ok(moveAccuracy({ cp: 30 }, { cp: -500 }, 'b') > 99); // the eval went Black's way
   assert.equal(accuracy([100, 50]), 75);
   assert.equal(accuracy([]), undefined);
+});
+
+test('sideAccuracy: a move that throws the eval away costs accuracy, mate counts as won', () => {
+  const sans = ['f3', 'e5', 'g4', 'Qh4#'];
+  assert.ok(sideAccuracy(sans, 'b', () => ({ cp: 0 }))! > 99);
+  // After g4 Black (to move) is +10: White's g4 dropped from level to lost.
+  const afterG4 = (fen: string) => (fen.startsWith('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2') ? { cp: 1000 } : { cp: 0 });
+  assert.ok(sideAccuracy(sans, 'w', afterG4)! < 60);
 });

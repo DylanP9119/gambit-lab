@@ -9,7 +9,7 @@ import { forWhite, formatScore, pvToSan, type PvLine, type Score } from './uci.t
 import { editorFen, positionError } from './position.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { explainMove, hangs } from './mistakes.ts';
-import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, moveAccuracy, accuracy, saveAccuracy, type Row, type Grade } from './game.ts';
+import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, sideAccuracy, saveAccuracy, moveAccuracy, EVAL_DEPTH, type Row, type Grade } from './game.ts';
 import { fetchMasters, games, useMasters, type ExplorerData } from './masters.ts';
 import { readBoard, toPlacement, fromPlacement, boardIndex, makeTemplate, type Detected, type PieceType } from './vision.ts';
 import { fileToImg, builtInTemplates } from './snapImage.ts';
@@ -19,7 +19,6 @@ import { EngineLines, EnginePanel, SpareTrays, dests, engineStatus, moveLabel, s
 
 // Per position in the move-by-move pass. 12 takes about 0.2 s a position (16 took 1-5 s, so a 40-move game took
 // minutes) and still flags real mistakes.
-const EVAL_DEPTH = 12;
 const COMPARE_DEPTH = 20;
 
 interface Shot {
@@ -400,10 +399,7 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
   // Accuracy per side once every position is in.
   const evalsDone = !next || next.moves;
   const acc = (mine: boolean) =>
-    accuracy(rs.flatMap((r, i) => {
-      const [a, b] = [evalAt(i), evalAt(i + 1)];
-      return r.mine === mine && a && b ? [moveAccuracy(a, b, mover(r))] : [];
-    }));
+    sideAccuracy(sans, mine === (rep.color === 'w') ? 'w' : 'b', (fen) => results.get(searchKey({ fen, depth: EVAL_DEPTH }))?.[0]?.score);
   const [youAcc, themAcc] = evalsDone ? [acc(true), acc(false)] : [];
   useEffect(() => {
     if (youAcc != null) saveAccuracy(sans, rep.color, youAcc); // shown in My games
