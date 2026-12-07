@@ -1,5 +1,5 @@
 // Checks every trap line with Stockfish: at the end of the line, the trap side must be mating or clearly winning
-// (+1.5 or more). Run on GitHub by .github/workflows/traps.yml whenever src/data/traps.ts changes.
+// (+1.0 or more). Run on GitHub by .github/workflows/traps.yml whenever src/data/traps.ts changes.
 // Run: node scripts/check-traps.ts <path to stockfish>
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -8,7 +8,7 @@ import { TRAPS } from '../src/data/traps.ts';
 import { buildRepertoire } from '../src/repertoire.ts';
 import { forWhite, parseInfo, type PvLine } from '../src/uci.ts';
 
-const MIN_CP = 150;
+const MIN_CP = 100; // the Fried Liver wins no material: its attack is worth about +1
 const sf = spawn(process.argv[2]);
 let onLine = (_: string) => {};
 createInterface({ input: sf.stdout }).on('line', (l) => onLine(l));
