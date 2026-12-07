@@ -21,7 +21,9 @@ import type { Actions, Data } from "./store.ts";
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
 const RECENT = 30;
-// Written by .github/workflows/review.yml every half hour, from GitHub's servers (no need to keep this page open).
+// The account .github/workflows/review.yml reviews: its games never need a Review button.
+const AUTO_USER = "wormm7";
+// Written by .github/workflows/review.yml every 15 minutes, from GitHub's servers (no need to keep this page open).
 const REVIEWS_URL =
   "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews-2.json";
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
@@ -214,7 +216,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
                   <br />
                   <span className="muted small">{g.opening}</span>
                 </span>
-                <ReviewLink g={g} />
+                <ReviewLink g={g} auto={localStorage.getItem(USER_KEY)?.toLowerCase() === AUTO_USER} />
               </div>
             ))}
           </div>
@@ -328,13 +330,20 @@ function StudyLink({
 }
 
 // "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).
-function ReviewLink({ g }: { g: PlayedGame }) {
+// For the account GitHub reviews (auto), an unreviewed game waits for it instead: nothing runs on this computer.
+function ReviewLink({ g, auto }: { g: PlayedGame; auto: boolean }) {
   let acc: number | undefined;
   try {
     acc = savedAccuracy(parseGame(g.pgn), g.color);
   } catch {
     acc = undefined;
   }
+  if (acc == null && auto)
+    return (
+      <span className="tag out" title="GitHub reviews new games every 15 minutes; the accuracy shows here once it's done">
+        Queued
+      </span>
+    );
   return (
     <a
       className={`btn small-btn${acc != null ? " acc-btn" : ""}`}

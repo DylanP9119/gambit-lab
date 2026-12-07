@@ -1,0 +1,46 @@
+# Looks for beginner traps in an opening with Stockfish 19 (scripts/find-traps.ts) and prints them in the log.
+# Nothing is committed: the lines get checked and annotated by hand, then added to src/data/traps.ts.
+name: Find traps
+
+on:
+  workflow_dispatch:
+    inputs:
+      side:
+        description: 'Trap side: w or b'
+        default: w
+      roots:
+        description: 'Start positions as move lists, separated by commas'
+        required: true
+      deep:
+        description: "Opponent turns to search"
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Get Stockfish 19
+        run: |
+          gh release download sf_19 -R official-stockfish/Stockfish -p stockfish-linux-x86-64-universal.tar.gz -O sf.tgz
+          mkdir sf && tar xzf sf.tgz -C sf
+          echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - name: Search
+        env:
+          SIDE: ${{ inputs.side }}
+          ROOTS: ${{ inputs.roots }}
+          DEEP: ${{ inputs.deep }}
+        run: |
+          IFS=',' read -ra R <<< "$ROOTS"
+          for r in "${R[@]}"; do echo "== $r"; node scripts/find-traps.ts "$SF" "$SIDE" "$(echo $r | xargs)" "$DEEP"; done

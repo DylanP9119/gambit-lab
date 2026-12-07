@@ -1,10 +1,10 @@
-# Reviews wormm7's new chess.com games every half hour with native Stockfish 19 and saves the accuracies to
+# Reviews wormm7's new chess.com games every 15 minutes with native Stockfish 19 and saves the accuracies to
 # reviews-2.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
 name: Review new games
 
 on:
   schedule:
-    - cron: '*/30 * * * *' # GitHub often starts these a few minutes late
+    - cron: '7,22,37,52 * * * *' # off the busy :00/:30 marks, where GitHub drops scheduled runs
   workflow_dispatch:
 
 permissions:
