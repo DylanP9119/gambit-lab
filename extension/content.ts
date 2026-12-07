@@ -2,7 +2,7 @@
 // URL on every page update because chess.com navigates without reloading. It reads the move list and draws a small
 // panel. It never clicks, moves pieces or presses undo, and has no engine: book lookup only.
 import type { Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, plySan, possibleOpenings, reviewUrl, type Book, type Color, type Possible, type Verdict } from './coach.ts';
+import { isBotGame, judge, trapChance, makeBook, plySan, possibleOpenings, reviewUrl, type Book, type Color, type Possible, type Trap, type Verdict } from './coach.ts';
 import { SELECTORS as S } from './selectors.ts';
 
 interface ExtApi {
@@ -39,6 +39,7 @@ root.innerHTML = `<style>
   .box[data-tone=warn] { border-left-color: #FF8A3D; } .box[data-tone=warn] .text { color: #FF8A3D; }
   .box[data-tone=off] .text { color: #AEB6C6; }
   .title { cursor: move; user-select: none; touch-action: none; font: 600 11px/1.2 'Space Grotesk', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #AEB6C6; margin-bottom: 4px; }
+  .trap { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #3DD9FF1A; color: #3DD9FF; font-weight: 600; }
   .text { font-weight: 600; } .hint { margin-top: 4px; color: #E8ECF4; }
   select { margin-top: 8px; width: 100%; background: #0B0D12; color: #3DD9FF; border: 1px solid #222938; border-radius: 6px; padding: 5px 6px; font: 12px Inter, system-ui, sans-serif; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 8px; }
@@ -51,6 +52,7 @@ root.innerHTML = `<style>
   <div class="title" title="Drag to move">Gambit Lab · Bot Coach</div>
   <div class="text" role="status" aria-live="polite"></div>
   <div class="hint" hidden></div>
+  <div class="trap" hidden></div>
   <select class="possible" aria-label="Openings still possible" hidden></select>
   <div class="row">
     <label><input type="checkbox" class="hints"> Hint before your move</label>
@@ -89,8 +91,8 @@ title.addEventListener('pointerdown', (e) => {
 });
 
 let shown = '';
-function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possible[] = []) {
-  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review, possible, focus]);
+function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possible[] = [], trap: Trap | null = null) {
+  const key = JSON.stringify([v, gameOver, botGame, stored.hints, review, possible, focus, trap]);
   if (key === shown) return;
   shown = key;
   box.dataset.tone = v.tone;
@@ -98,6 +100,9 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possi
   const hint = $<HTMLElement>('.hint');
   hint.hidden = !(stored.hints && v.hint);
   hint.textContent = v.hint ?? '';
+  const t = $<HTMLElement>('.trap');
+  t.hidden = !trap;
+  t.textContent = trap ? `Trap chance: ${trap.name} wins ${trap.wins} if the bot falls for it. Pick it in the list below to be coached through it.` : '';
   // The picked opening stays in the list even once the game has left it.
   const picked = focus && !possible.some((p) => p.id === focus) ? stored.reps.find((r) => r.id === focus) : undefined;
   pick.hidden = !possible.length && !focus;
@@ -131,15 +136,16 @@ function update() {
   review = result ? reviewUrl(stored.labUrl, sans, result) : '';
   let v: Verdict;
   let possible: Possible[] = [];
+  let trap: Trap | null = null;
   if (!sans.length && focus) [focus, book] = ['', null]; // new game
   try {
     if (book?.user !== user) book = makeBook(stored.reps, user, focus);
     v = judge(book, sans);
-    if (!result) possible = possibleOpenings(stored.reps, sans, user);
+    if (!result) [possible, trap] = [possibleOpenings(stored.reps, sans, user), trapChance(stored.reps, sans, user)];
   } catch {
     v = { tone: 'off', text: "Off: couldn't read the move list. chess.com may have changed its page (see selectors.ts)." };
   }
-  render(v, !!result, true, possible);
+  render(v, !!result, true, possible, trap);
 }
 
 let pending = false;

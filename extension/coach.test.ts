@@ -4,7 +4,8 @@ import { STARTERS } from '../src/data/starters.ts';
 import { GAMBITS } from '../src/data/gambits.ts';
 import { parseGame } from '../src/game.ts';
 import { buildRepertoire, type Repertoire } from '../src/repertoire.ts';
-import { isBotGame, judge, makeBook, plySan, possibleOpenings, reviewUrl } from './coach.ts';
+import { isBotGame, judge, makeBook, plySan, possibleOpenings, reviewUrl, trapChance } from './coach.ts';
+import { TRAPS } from '../src/data/traps.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const white = makeBook(reps, 'w');
@@ -105,4 +106,15 @@ test('plySan reads chess.com moves in text and figurine notation', () => {
   assert.equal(plySan(ply(fig('B'), text('xc6+ '))), 'Bxc6+');
   assert.equal(plySan(ply(text('e8='), fig('Q'), text(' '))), 'e8=Q');
   assert.equal(plySan(ply(text('O-O '))), 'O-O');
+});
+
+test('trap chance: named on your move when the bot can fall for a trap that mates or wins material', () => {
+  const reps = [...TRAPS, ...GAMBITS].map(buildRepertoire);
+  const sans = 'e4 e5 Nf3 d6 Bc4 Bg4'.split(' ');
+  assert.match(trapChance(reps, sans, 'w')?.name ?? '', /Légal/);
+  assert.equal(trapChance(reps, sans, 'w')?.wins, 'checkmate');
+  assert.equal(trapChance(reps, sans.slice(0, 5), 'w'), null); // the bot's move
+  assert.equal(trapChance(reps, ['e4', 'e5'], 'w'), null); // gambits that only win material back
+  assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6'.split(' '), 'b'), null); // Stafford: taking back the knight is no win
+  assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3'.split(' '), 'b')?.wins, 'checkmate');
 });
