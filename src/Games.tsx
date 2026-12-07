@@ -81,16 +81,6 @@ export function Games(engineProps: EngineProps) {
           </div>
         </div>
 
-        <div className="panel">
-          <span className="panel-title">Import a game</span>
-          <p className="muted small">
-            A game from somewhere else: a screenshot of the board or a PGN.
-          </p>
-          <a className="btn" href="#snap">
-            Upload a screenshot or paste a PGN
-          </a>
-        </div>
-
         <form className="panel" onSubmit={submit}>
           <div className="form-row">
             <label>
@@ -162,6 +152,15 @@ export function Games(engineProps: EngineProps) {
             ))}
           </div>
         )}
+        <div className="panel">
+          <span className="panel-title">Import a game</span>
+          <p className="muted small">
+            A game from somewhere else: a screenshot of the board or a PGN.
+          </p>
+          <a className="btn" href="#snap">
+            Upload a screenshot or paste a PGN
+          </a>
+        </div>
       </section>
 
       <aside className="right">
@@ -231,22 +230,29 @@ function useAutoReview(games: PlayedGame[] | null, engineProps: EngineProps) {
   const jobs = useMemo(() => {
     const c = new Chess();
     const fens = [c.fen(), ...sans.map((s) => (c.move(s), c.fen()))];
-    return fens.filter((f) => !new Chess(f).isGameOver()).map((fen) => ({ fen, depth: EVAL_DEPTH }));
+    return fens
+      .filter((f) => !new Chess(f).isGameOver())
+      .map((fen) => ({ fen, depth: EVAL_DEPTH }));
   }, [sans]);
   const next = todo && jobs.find((j) => !results.has(searchKey(j)));
   useSearch(engineProps, next ?? null);
   const st = engineProps.engineState;
   const nextKey = next && searchKey(next);
   useEffect(() => {
-    if (nextKey && st?.status === 'done' && st.key === nextKey) setResults((m) => new Map(m).set(nextKey, st.lines[0]?.score));
+    if (nextKey && st?.status === "done" && st.key === nextKey)
+      setResults((m) => new Map(m).set(nextKey, st.lines[0]?.score));
   }, [st, nextKey]);
   useEffect(() => {
     if (!todo || next) return;
-    const acc = sideAccuracy(sans, todo.color, (fen) => results.get(searchKey({ fen, depth: EVAL_DEPTH })));
+    const acc = sideAccuracy(sans, todo.color, (fen) =>
+      results.get(searchKey({ fen, depth: EVAL_DEPTH })),
+    );
     saveAccuracy(sans, todo.color, acc ?? 100); // no moves of yours (resigned at once): nothing lost
     setSaved((n) => n + 1);
   }, [todo, next, sans, results]);
-  return todo && next ? { game: todo, done: jobs.indexOf(next), of: jobs.length } : null;
+  return todo && next
+    ? { game: todo, done: jobs.indexOf(next), of: jobs.length }
+    : null;
 }
 
 // "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).
@@ -261,7 +267,9 @@ function ReviewLink({ g }: { g: PlayedGame }) {
     <a
       className={`btn small-btn${acc != null ? " acc-btn" : ""}`}
       href={`#snap?pgn=${encodeURIComponent(g.pgn)}&color=${g.color}`}
-      title={acc != null ? "Your accuracy in this game. Open the review" : undefined}
+      title={
+        acc != null ? "Your accuracy in this game. Open the review" : undefined
+      }
     >
       {acc != null ? `${acc.toFixed(1)}%` : "Review"}
     </a>
