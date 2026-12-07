@@ -1,0 +1,66 @@
+# Finishes the gambit lines with Stockfish 19 (scripts/extend-gambits.ts) on GitHub instead of your computer: 12 jobs in
+# parallel, each doing every 12th gambit, then one job merges their caches and writes src/data/gambits.ts. The result
+# is an artifact (gambits-ts) to check and commit by hand, not a commit. Run it from the Actions tab.
+name: Extend gambit lines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Get Stockfish 19
+        run: |
+          gh release download sf_19 -R official-stockfish/Stockfish -p stockfish-linux-x86-64-universal.tar.gz -O sf.tgz
+          mkdir sf && tar xzf sf.tgz -C sf
+          echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - run: node scripts/extend-gambits.ts "$SF" cache.json ${{ matrix.i }}/12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cache-${{ matrix.i }}
+          path: cache.json
+
+  merge:
+    needs: shard
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          path: caches
+      - name: Merge the caches
+        run: node -e "const fs=require('fs');const all={};for(const d of fs.readdirSync('caches'))Object.assign(all,JSON.parse(fs.readFileSync('caches/'+d+'/cache.json','utf8')));fs.writeFileSync('cache.json',JSON.stringify(all));console.log(Object.keys(all).length,'gambits')"
+      - name: Get Stockfish 19
+        run: |
+          gh release download sf_19 -R official-stockfish/Stockfish -p stockfish-linux-x86-64-universal.tar.gz -O sf.tgz
+          mkdir sf && tar xzf sf.tgz -C sf
+          echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - run: node scripts/extend-gambits.ts "$SF" cache.json # everything cached: only writes the file
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gambits-ts
+          path: src/data/gambits.ts
