@@ -312,3 +312,4 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .retry-body { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .retry-body .report-board { flex: 0 1 320px; }
 .retry-side { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }
+.acc-btn { color: var(--lime); font-family: var(--mono); }

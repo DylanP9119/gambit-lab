@@ -73,7 +73,7 @@ export function createEngine(onUpdate: (s: EngineState) => void) {
       searching = false;
       if (!stopping) finished = state.key;
       if (want !== null) start();
-      else emit({ status: 'done' });
+      else emit({ status: stopping ? 'idle' : 'done' }); // a stopped search didn't reach its depth: not a result
     } else if (want === null && searching) {
       // Lines from a search we already asked to stop are stale, so only read them when nothing is queued.
       const line = parseInfo(msg);

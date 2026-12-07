@@ -179,3 +179,17 @@ export function moveAccuracy(before: Score, after: Score, mover: 'w' | 'b'): num
 
 // A side's overall accuracy: the average over its moves (undefined with no moves).
 export const accuracy = (moves: number[]) => (moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : undefined);
+
+// Your accuracy in reviewed games, kept in this browser so My games can show it. Key: your colour + the moves.
+const ACC_KEY = 'gambit-lab-accuracy';
+const readAcc = (): Record<string, number> => {
+  try {
+    return JSON.parse(localStorage.getItem(ACC_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+};
+export const savedAccuracy = (sans: string[], color: 'w' | 'b'): number | undefined => readAcc()[`${color}|${sans.join(' ')}`];
+export function saveAccuracy(sans: string[], color: 'w' | 'b', acc: number) {
+  localStorage.setItem(ACC_KEY, JSON.stringify({ ...readAcc(), [`${color}|${sans.join(' ')}`]: Math.round(acc * 10) / 10 }));
+}

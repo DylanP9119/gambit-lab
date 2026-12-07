@@ -68,11 +68,15 @@ export function Header({ mode, onHome }: { mode: Mode; onHome: () => void }) {
         <span>Gambit Lab</span>
       </a>
       <nav className="modes" aria-label="Mode">
-        {MODES.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className={`pill ${mode === id ? 'active' : ''}`} aria-current={mode === id ? 'page' : undefined}>
+        {/* Snap & Check has no tab of its own: it's the game review, opened from My games. */}
+        {MODES.filter(([id]) => id !== 'snap').map(([id, label]) => {
+          const on = mode === id || (id === 'games' && mode === 'snap');
+          return (
+          <a key={id} href={`#${id}`} className={`pill ${on ? 'active' : ''}`} aria-current={on ? 'page' : undefined}>
             {label}
           </a>
-        ))}
+          );
+        })}
       </nav>
       <div className="top-side">
         <span id="header-actions" className="header-actions" />

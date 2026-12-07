@@ -6,6 +6,7 @@ import {
   type PlayedGame,
 } from "./chesscom.ts";
 import { sideName } from "./ui.tsx";
+import { parseGame, savedAccuracy } from "./game.ts";
 
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
@@ -55,6 +56,16 @@ export function Games() {
             <span className="kicker">CHESS.COM · LAST {MONTHS} MONTHS</span>
             <h1>My games</h1>
           </div>
+        </div>
+
+        <div className="panel">
+          <span className="panel-title">Import a game</span>
+          <p className="muted small">
+            A game from somewhere else: a screenshot of the board or a PGN.
+          </p>
+          <a className="btn" href="#snap">
+            Upload a screenshot or paste a PGN
+          </a>
         </div>
 
         <form className="panel" onSubmit={submit}>
@@ -150,12 +161,7 @@ export function Games() {
                   <br />
                   <span className="muted small">{g.opening}</span>
                 </span>
-                <a
-                  className="btn small-btn"
-                  href={`#snap?pgn=${encodeURIComponent(g.pgn)}&color=${g.color}`}
-                >
-                  Review
-                </a>
+                <ReviewLink g={g} />
               </div>
             ))}
           </div>
@@ -167,5 +173,24 @@ export function Games() {
         )}
       </aside>
     </main>
+  );
+}
+
+// "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).
+function ReviewLink({ g }: { g: PlayedGame }) {
+  let acc: number | undefined;
+  try {
+    acc = savedAccuracy(parseGame(g.pgn), g.color);
+  } catch {
+    acc = undefined;
+  }
+  return (
+    <a
+      className={`btn small-btn${acc != null ? " acc-btn" : ""}`}
+      href={`#snap?pgn=${encodeURIComponent(g.pgn)}&color=${g.color}`}
+      title={acc != null ? "Your accuracy in this game. Open the review" : undefined}
+    >
+      {acc != null ? `${acc.toFixed(1)}%` : "Review"}
+    </a>
   );
 }

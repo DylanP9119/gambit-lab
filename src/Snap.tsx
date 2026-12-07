@@ -9,7 +9,7 @@ import { forWhite, formatScore, pvToSan, type PvLine, type Score } from './uci.t
 import { editorFen, positionError } from './position.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { explainMove, hangs } from './mistakes.ts';
-import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, moveAccuracy, accuracy, type Row, type Grade } from './game.ts';
+import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, moveAccuracy, accuracy, saveAccuracy, type Row, type Grade } from './game.ts';
 import { fetchMasters, games, useMasters, type ExplorerData } from './masters.ts';
 import { readBoard, toPlacement, fromPlacement, boardIndex, makeTemplate, type Detected, type PieceType } from './vision.ts';
 import { fileToImg, builtInTemplates } from './snapImage.ts';
@@ -126,7 +126,10 @@ export function Snap(props: Props) {
   return (
     <main className="main">
       <div className="snap-head">
-        <h1>Snap &amp; Check</h1>
+        <a className="muted small" href="#games">
+          ← My games
+        </a>
+        <h1>Review a game</h1>
         <p className="lede">
           Finished a practice game against a bot? Drop a screenshot of the final opening position, or paste the PGN, and see where you matched
           theory.
@@ -402,6 +405,9 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
       return r.mine === mine && a && b ? [moveAccuracy(a, b, mover(r))] : [];
     }));
   const [youAcc, themAcc] = evalsDone ? [acc(true), acc(false)] : [];
+  useEffect(() => {
+    if (youAcc != null) saveAccuracy(sans, rep.color, youAcc); // shown in My games
+  }, [youAcc, sans, rep.color]);
   // Your mistakes and blunders, for "Retry your mistakes".
   const misses = evalsDone ? rs.flatMap((r, i) => (r.mine && (grades[i] === 'Mistake' || grades[i] === 'Blunder') && linesAt(i)?.length ? [i] : [])) : [];
   const yourBook = rs.filter((r) => r.mine && isBook(r) && (!exit || r.ply < exit.row.ply)).length;
