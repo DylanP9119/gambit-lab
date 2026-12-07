@@ -9,7 +9,7 @@ import { forWhite, formatScore, pvToSan, type PvLine, type Score } from './uci.t
 import { editorFen, positionError } from './position.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { explainMove, hangs } from './mistakes.ts';
-import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, sideAccuracy, saveAccuracy, moveAccuracy, EVAL_DEPTH, type Row, type Grade } from './game.ts';
+import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, sideAccuracy, saveAccuracy, moveAccuracy, gameRating, EVAL_DEPTH, type Row, type Grade } from './game.ts';
 import { fetchMasters, games, useMasters, type ExplorerData } from './masters.ts';
 import { readBoard, toPlacement, fromPlacement, boardIndex, makeTemplate, type Detected, type PieceType } from './vision.ts';
 import { fileToImg, builtInTemplates } from './snapImage.ts';
@@ -469,6 +469,11 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
             <p className="accuracy">
               Accuracy: <strong className="mono">you {youAcc.toFixed(1)}</strong>
               {themAcc != null && <span className="mono muted"> · opponent {themAcc.toFixed(1)}</span>}
+              <br />
+              <span title="The rating of a typical player who plays with this accuracy (rough: one game is a small sample)">
+                Game rating: <strong className="mono">you ~{gameRating(youAcc)}</strong>
+                {themAcc != null && <span className="mono muted"> · opponent ~{gameRating(themAcc)}</span>}
+              </span>
             </p>
           )}
           <div className="controls">

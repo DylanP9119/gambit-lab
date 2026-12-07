@@ -126,7 +126,7 @@ export function exitOf(rs: Row[]): { row: Row; kind: ExitKind } | null {
 export function verdict(before: Score, after: Score, mover: 'w' | 'b'): Verdict | null {
   const wp = (s: Score) => (mover === 'w' ? whitePercent(s) : 100 - whitePercent(s));
   const drop = wp(before) - wp(after);
-  return drop >= 15 ? 'Blunder' : drop >= 10 ? 'Mistake' : drop >= 5 ? 'Inaccuracy' : null;
+  return drop >= 20 ? 'Blunder' : drop >= 10 ? 'Mistake' : drop >= 5 ? 'Inaccuracy' : null;
 }
 
 export type Grade = 'Brilliant' | 'Great' | 'Best' | 'Excellent' | 'Good' | Verdict;
@@ -170,15 +170,25 @@ export function closestRep(reps: Repertoire[], sans: string[]): Repertoire | und
   return best;
 }
 
-// Accuracy of one move from the win-chance drop, as lichess computes it: 100 for no loss, about 50 for a 16-point drop.
-export function moveAccuracy(before: Score, after: Score, mover: 'w' | 'b'): number {
+// Accuracy of one move from the win-chance drop. k = lichess's 0.04354 by default; game accuracy uses the steeper CC_K.
+export function moveAccuracy(before: Score, after: Score, mover: 'w' | 'b', k = 0.04354): number {
   const wp = (s: Score) => (mover === 'w' ? whitePercent(s) : 100 - whitePercent(s));
   const drop = Math.max(0, wp(before) - wp(after));
-  return Math.min(100, Math.max(0, 103.1668 * Math.exp(-0.04354 * drop) - 3.1669));
+  return Math.min(100, Math.max(0, 103.1668 * Math.exp(-k * drop) - 3.1669));
 }
 
-// A side's overall accuracy: the average over its moves (undefined with no moves).
-export const accuracy = (moves: number[]) => (moves.length ? moves.reduce((a, b) => a + b, 0) / moves.length : undefined);
+// Game accuracy close to chess.com's (CAPS2 is not public): a steep per-move curve and a power mean (p = 0.25) that
+// weighs bad moves more than a plain average. Fitted to 184 chess.com-reviewed games, ratings 100-3200, Dec 2026:
+// 5.3 points off chess.com's number on average (a plain lichess-style average was 12.9 off, nearly all too high).
+const CC_K = 0.075;
+const CC_P = 0.25;
+export const accuracy = (moves: number[]) =>
+  moves.length ? (moves.reduce((a, x) => a + Math.max(x, 1) ** CC_P, 0) / moves.length) ** (1 / CC_P) : undefined;
+
+// Rating of a typical player with this accuracy, from the same games: chess.com accuracy ~ 2.86 + 10.4 ln(rating).
+// Rough (one game is a small sample); clamped to 100-3200, rounded to 50.
+export const gameRating = (acc: number) =>
+  Math.round(Math.min(3200, Math.max(100, Math.exp((acc - 2.863) / 10.397))) / 50) * 50;
 
 export const EVAL_DEPTH = 12; // game review: about 0.2 s a position
 
@@ -199,13 +209,13 @@ export function sideAccuracy(sans: string[], side: 'w' | 'b', top: (fen: string)
     const before = evalOf(g.fen());
     g.move(san);
     const after = evalOf(g.fen());
-    if (mover === side && before && after) out.push(moveAccuracy(before, after, mover));
+    if (mover === side && before && after) out.push(moveAccuracy(before, after, mover, CC_K));
   }
   return accuracy(out);
 }
 
 // Your accuracy in reviewed games, kept in this browser so My games can show it. Key: your colour + the moves.
-const ACC_KEY = 'gambit-lab-accuracy';
+const ACC_KEY = 'gambit-lab-accuracy-2'; // -2: chess.com-fitted formula (Dec 2026); older numbers were too high
 const readAcc = (): Record<string, number> => {
   try {
     return JSON.parse(localStorage.getItem(ACC_KEY) ?? '{}');

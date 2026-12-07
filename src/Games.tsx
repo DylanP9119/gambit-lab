@@ -24,7 +24,7 @@ const MONTHS = 3;
 const RECENT = 30;
 // Written by .github/workflows/review.yml every half hour, from GitHub's servers (no need to keep this page open).
 const REVIEWS_URL =
-  "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews.json";
+  "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews-2.json";
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.

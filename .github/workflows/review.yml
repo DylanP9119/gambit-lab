@@ -1,5 +1,5 @@
 # Reviews wormm7's new chess.com games every half hour with native Stockfish 19 and saves the accuracies to
-# reviews.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
+# reviews-2.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
 name: Review new games
 
 on:
@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      FILE: repos/${{ github.repository }}/contents/reviews.json
+      FILE: repos/${{ github.repository }}/contents/reviews-2.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
