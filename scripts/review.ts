@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { fetchGames } from '../src/chesscom.ts';
-import { AUTO_REVIEW_SINCE, EVAL_DEPTH, parseGame, sideAccuracy } from '../src/game.ts';
+import { EVAL_DEPTH, parseGame, sideAccuracy } from '../src/game.ts';
 import { CAP_MS, MULTI_PV } from '../src/engine.ts';
 import { parseInfo, type Score } from '../src/uci.ts';
 
@@ -44,12 +44,20 @@ send(`setoption name MultiPV value ${MULTI_PV}`);
 send('isready');
 await until('readyok');
 
-const games = (await fetchGames(user, 2)).filter((g) => g.end >= AUTO_REVIEW_SINCE);
+// Every game My games lists (last 3 months), newest first. At most PER_RUN a run: the backlog clears over a few runs.
+const PER_RUN = 40;
+const games = await fetchGames(user, 3);
 let added = 0;
 for (const g of games) {
-  const sans = parseGame(g.pgn);
+  let sans: string[];
+  try {
+    sans = parseGame(g.pgn);
+  } catch {
+    continue; // a PGN we cannot read: skip it rather than stop the run
+  }
   const key = `${g.color}|${sans.join(' ')}`;
   if (key in saved) continue;
+  if (added >= PER_RUN) break;
   const scores = new Map<string, Score | undefined>();
   const c = new Chess();
   for (const fen of [c.fen(), ...sans.map((s) => (c.move(s), c.fen()))]) {

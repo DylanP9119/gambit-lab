@@ -1,23 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Chess } from "chess.js";
-import { searchKey } from "./engine.ts";
-import type { Score } from "./uci.ts";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   fetchGames,
   needsWork,
   openingStats,
   type PlayedGame,
 } from "./chesscom.ts";
-import { sideName, useSearch, type EngineProps } from "./ui.tsx";
-import {
-  parseGame,
-  savedAccuracy,
-  saveAccuracy,
-  sideAccuracy,
-  mergeAccuracy,
-  EVAL_DEPTH,
-  AUTO_REVIEW_SINCE,
-} from "./game.ts";
+import { sideName } from "./ui.tsx";
+import { parseGame, savedAccuracy, mergeAccuracy } from "./game.ts";
 
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
@@ -28,7 +17,7 @@ const REVIEWS_URL =
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
-export function Games(engineProps: EngineProps) {
+export function Games() {
   const [user, setUser] = useState(() => localStorage.getItem(USER_KEY) ?? "");
   const [games, setGames] = useState<PlayedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +52,7 @@ export function Games(engineProps: EngineProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const reviewing = useAutoReview(games, engineProps);
+  useGitHubReviews(games);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -170,12 +159,6 @@ export function Games(engineProps: EngineProps) {
               <span className="panel-title">Recent games</span>
               <span className="mono muted small">newest first</span>
             </div>
-            {reviewing && (
-              <p className="muted small" role="status">
-                Reviewing your game vs {reviewing.game.opponent}: Stockfish{" "}
-                {reviewing.done + 1}/{reviewing.of}…
-              </p>
-            )}
             {games.slice(0, RECENT).map((g) => (
               <div key={g.url} className="row-item">
                 <span
@@ -204,55 +187,17 @@ export function Games(engineProps: EngineProps) {
   );
 }
 
-// Reviews your new games in the background while My games is open, so their accuracy shows up without opening each review.
-// Games from before this feature (Dec 6 2026) are left alone: those you review by hand.
-function useAutoReview(games: PlayedGame[] | null, engineProps: EngineProps) {
-  const [results, setResults] = useState(new Map<string, Score | undefined>());
-  const [, setSaved] = useState(0); // re-render the list once a game's accuracy is saved
-  // First the reviews GitHub already did; this page reviews only what's newer than its last run.
-  const [fetched, setFetched] = useState(false);
+// The accuracies GitHub's scheduled review worked out (nothing runs on this computer). Fetched again whenever the
+// game list reloads, so a newly reviewed game turns into its accuracy without a page refresh.
+function useGitHubReviews(games: PlayedGame[] | null) {
+  const [, setFetched] = useState(0);
   useEffect(() => {
     fetch(REVIEWS_URL, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then(mergeAccuracy)
-      .catch(() => {}) // offline or not set up: review here instead
-      .finally(() => setFetched(true));
-  }, []);
-  const todo = (games ?? []).find((g) => {
-    if (!fetched || g.end < AUTO_REVIEW_SINCE) return false;
-    try {
-      return savedAccuracy(parseGame(g.pgn), g.color) == null;
-    } catch {
-      return false; // a PGN we can't read: nothing to review
-    }
-  });
-  const sans = useMemo(() => (todo ? parseGame(todo.pgn) : []), [todo]);
-  const jobs = useMemo(() => {
-    const c = new Chess();
-    const fens = [c.fen(), ...sans.map((s) => (c.move(s), c.fen()))];
-    return fens
-      .filter((f) => !new Chess(f).isGameOver())
-      .map((fen) => ({ fen, depth: EVAL_DEPTH }));
-  }, [sans]);
-  const next = todo && jobs.find((j) => !results.has(searchKey(j)));
-  useSearch(engineProps, next ?? null);
-  const st = engineProps.engineState;
-  const nextKey = next && searchKey(next);
-  useEffect(() => {
-    if (nextKey && st?.status === "done" && st.key === nextKey)
-      setResults((m) => new Map(m).set(nextKey, st.lines[0]?.score));
-  }, [st, nextKey]);
-  useEffect(() => {
-    if (!todo || next) return;
-    const acc = sideAccuracy(sans, todo.color, (fen) =>
-      results.get(searchKey({ fen, depth: EVAL_DEPTH })),
-    );
-    saveAccuracy(sans, todo.color, acc ?? 100); // no moves of yours (resigned at once): nothing lost
-    setSaved((n) => n + 1);
-  }, [todo, next, sans, results]);
-  return todo && next
-    ? { game: todo, done: jobs.indexOf(next), of: jobs.length }
-    : null;
+      .catch(() => {}) // offline: the list just shows Review
+      .finally(() => setFetched((n) => n + 1));
+  }, [games]);
 }
 
 // "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).
