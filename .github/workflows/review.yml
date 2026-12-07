@@ -34,7 +34,8 @@ jobs:
           mkdir sf && tar xzf sf.tgz -C sf
           echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
       - name: Previous reviews
-        run: gh api "$FILE?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews.json
+        run: |
+          gh api "$FILE?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews.json
       - run: node scripts/review.ts wormm7 "$SF" reviews.json
       - name: Save reviews
         run: |
