@@ -109,12 +109,12 @@ export function noteFor(rep: Repertoire, fenBefore: string, san: string): string
   return rep.notes[noteKey(fenBefore, san)];
 }
 
-// Openings for `side` that the game can still follow: some line starts with the moves so far and goes on.
+// Openings for `side` (both sides if none) that the game can still follow: some line starts with the moves so far and goes on.
 // Your own repertoires first, then the trap folders, then gambits by popularity.
-export function stillPossible(reps: Repertoire[], sans: string[], side: 'w' | 'b'): { rep: Repertoire; line: Line; count: number }[] {
+export function stillPossible(reps: Repertoire[], sans: string[], side?: 'w' | 'b'): { rep: Repertoire; line: Line; count: number }[] {
   const order = (r: Repertoire) => r.rank ?? (r.folder ? 0.5 : 0);
   return reps
-    .filter((r) => r.color === side)
+    .filter((r) => !side || r.color === side)
     .map((rep) => {
       const fits = rep.lines.filter((l) => l.moves.length > sans.length && sans.every((m, i) => l.moves[i] === m));
       return { rep, line: fits[0], count: fits.length };

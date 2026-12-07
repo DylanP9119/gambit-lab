@@ -7,7 +7,7 @@ import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
 import { forWhite } from './uci.ts';
 import { cachedMasters, useMasters, type ExplorerMove } from './masters.ts';
-import { addLine, epd, repertoireMoves } from './repertoire.ts';
+import { addLine, epd, repertoireMoves, stillPossible } from './repertoire.ts';
 import type { Data, Actions } from './store.ts';
 import { RepSelect } from './Drill.tsx';
 import { EnginePanel, EngineLines, EvalBar, MoveList, dests, engineStatus, sideName, useSearch, type EngineProps } from './ui.tsx';
@@ -103,6 +103,8 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
 
   // Name of the deepest named position on the path that the explorer has told us about.
   const opening = [...steps].reverse().map((s) => cachedMasters(s.fen)?.opening).find(Boolean) ?? null;
+
+  const possible = useMemo(() => (sans.length ? stillPossible(data.repertoires, sans) : []), [data.repertoires, sans]);
 
   function save() {
     if (!rep) return;
@@ -204,6 +206,30 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
             </table>
           )}
         </div>
+
+        {possible.length > 0 && (
+          <div className="panel">
+            <span className="panel-title">
+              {possible.length} opening{possible.length > 1 ? 's' : ''} from here
+            </span>
+            <ul className="possible">
+              {possible.slice(0, 12).map(({ rep: r, line: l, count }) => (
+                <li key={r.id}>
+                  <span>
+                    {r.name} <span className="muted small">as {sideName(r.color)} · {count} line{count > 1 ? 's' : ''} · next</span>{' '}
+                    <button type="button" className="move-btn mono" onClick={() => play(l.moves[sans.length])}>
+                      {l.moves[sans.length]}
+                    </button>
+                  </span>
+                  <button type="button" className="btn ghost small" onClick={() => { actions.selectRep(r.id); location.hash = '#drill'; }}>
+                    Drill
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {possible.length > 12 && <p className="muted small">…and {possible.length - 12} more. Search for them in the opening menu.</p>}
+          </div>
+        )}
 
         <EnginePanel status={engineStatus(engineProps.engineState, lines)}>
           <EngineLines fen={fen} lines={lines} />
