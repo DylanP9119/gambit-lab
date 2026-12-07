@@ -313,3 +313,9 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .retry-body .report-board { flex: 0 1 320px; }
 .retry-side { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }
 .acc-btn { color: var(--lime); font-family: var(--mono); }
+
+.missed { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.missed p { margin: 0; }
+.study-btn { cursor: pointer; border: 0; font: inherit; }
+.study-btn:hover { filter: brightness(1.2); }
+.coach p { margin: 8px 0 0; line-height: 1.5; }

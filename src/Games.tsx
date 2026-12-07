@@ -1,12 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   fetchGames,
   needsWork,
   openingStats,
+  type OpeningStat,
   type PlayedGame,
 } from "./chesscom.ts";
 import { sideName } from "./ui.tsx";
-import { parseGame, savedAccuracy, mergeAccuracy } from "./game.ts";
+import {
+  parseGame,
+  savedAccuracy,
+  mergeAccuracy,
+  studyRep,
+  missedChances,
+  chanceReps,
+} from "./game.ts";
+import { coachTips } from "./coach.ts";
+import type { Actions, Data } from "./store.ts";
 
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
@@ -17,7 +27,7 @@ const REVIEWS_URL =
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
-export function Games() {
+export function Games({ data, actions }: { data: Data | null; actions: Actions }) {
   const [user, setUser] = useState(() => localStorage.getItem(USER_KEY) ?? "");
   const [games, setGames] = useState<PlayedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +69,7 @@ export function Games() {
     load();
   };
   const stats = games ? openingStats(games) : [];
+  const tips = useCoach(games, stats, data);
 
   return (
     <main className="main">
@@ -98,6 +109,29 @@ export function Games() {
           </p>
         )}
 
+        {tips.length > 0 && (
+          <div className="panel coach">
+            <span className="panel-title">Coach</span>
+            {tips.map((t) => (
+              <p key={t.id}>
+                {t.text}{" "}
+                {t.rep && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    onClick={() => {
+                      actions.selectRep(t.rep!.id);
+                      location.hash = "#drill";
+                    }}
+                  >
+                    Drill it
+                  </button>
+                )}
+              </p>
+            ))}
+          </div>
+        )}
+
         {games && (
           <div className="panel">
             <div className="panel-head">
@@ -129,7 +163,15 @@ export function Games() {
                   >
                     {s.score}%
                   </span>
-                  {needsWork(s) && <span className="tag warn">Study this</span>}
+                  {needsWork(s) && (
+                    <StudyLink
+                      family={s.family}
+                      color={s.color}
+                      games={games}
+                      data={data}
+                      actions={actions}
+                    />
+                  )}
                 </summary>
                 {s.variations.map((v) => (
                   <div key={v.opening} className="muted small variation">
@@ -198,6 +240,91 @@ function useGitHubReviews(games: PlayedGame[] | null) {
       .catch(() => {}) // offline: the list just shows Review
       .finally(() => setFetched((n) => n + 1));
   }, [games]);
+}
+
+// The coach's tips (src/coach.ts) for the games on screen. Not memoized on accuracy: GitHub's reviews arrive later.
+function useCoach(games: PlayedGame[] | null, stats: OpeningStat[], data: Data | null) {
+  const sans = useMemo(
+    () =>
+      new Map(
+        (games ?? []).map((g) => {
+          try {
+            return [g.url, parseGame(g.pgn)];
+          } catch {
+            return [g.url, null];
+          }
+        }),
+      ),
+    [games],
+  );
+  const chances = useMemo(() => (data ? chanceReps(data.repertoires) : []), [data]);
+  if (!games || !data) return [];
+  return coachTips({
+    games,
+    stats,
+    accuracy: (g) => {
+      const s = sans.get(g.url);
+      return s ? savedAccuracy(s, g.color) : undefined;
+    },
+    missed: (g) => {
+      const s = sans.get(g.url);
+      return s ? missedChances(chances, s, g.color, 1) : [];
+    },
+    study: (s) =>
+      studyRep(
+        data.repertoires,
+        s.family,
+        s.color,
+        games.filter((g) => g.family === s.family && g.color === s.color).flatMap((g) => {
+          const s = sans.get(g.url);
+          return s ? [s] : []; // one move list per game
+        }),
+      ),
+  });
+}
+
+// "Study this": opens the drill of the opening that fits this family, picked by studyRep. A plain tag when none fits.
+function StudyLink({
+  family,
+  color,
+  games,
+  data,
+  actions,
+}: {
+  family: string;
+  color: "w" | "b";
+  games: PlayedGame[];
+  data: Data | null;
+  actions: Actions;
+}) {
+  const rep = useMemo(() => {
+    if (!data) return undefined;
+    const sans = games
+      .filter((g) => g.family === family && g.color === color)
+      .flatMap((g) => {
+        try {
+          return [parseGame(g.pgn)];
+        } catch {
+          return [];
+        }
+      });
+    return studyRep(data.repertoires, family, color, sans);
+  }, [data, games, family, color]);
+  if (!rep) return <span className="tag warn">Study this</span>;
+  return (
+    <button
+      type="button"
+      className="tag warn study-btn"
+      title={`Drill ${rep.name}`}
+      onClick={(e) => {
+        e.preventDefault(); // inside <summary>: don't open the details too
+        actions.selectRep(rep.id);
+        location.hash = "#drill";
+      }}
+    >
+      Study this →
+    </button>
+  );
 }
 
 // "Review", or once the game has been reviewed here, your accuracy in it (still a link to the review).

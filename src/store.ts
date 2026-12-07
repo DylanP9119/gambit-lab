@@ -17,7 +17,8 @@ export interface Data {
 }
 
 const TRAPS_VERSION = 2; // bump after editing src/data/traps.ts
-const GAMBITS_VERSION = 2; // 2: lines carried on along the masters' moves
+const GAMBITS_VERSION = 3; // 2: lines carried on along the masters' moves; 3: finished with Stockfish to move 12, notes
+const POPULAR_VERSION = 1; // bump after running scripts/build-popular.ts
 
 const db = openDB('gambit-lab', 1, {
   upgrade(d) {
@@ -49,7 +50,13 @@ async function load(): Promise<Data> {
     await Promise.all([...TRAPS.map((def) => tx.store.put(buildRepertoire(def))), tx.done]);
     await d.put('meta', TRAPS_VERSION, 'seededTraps');
   }
-  // Your own repertoires first, then the trap folder, then the gambits, most played first.
+  if (((await d.get('meta', 'seededPopular')) ?? 0) < POPULAR_VERSION) {
+    const { POPULAR } = await import('./data/popular.ts');
+    const tx = d.transaction('repertoires', 'readwrite');
+    await Promise.all([...POPULAR.map((def) => tx.store.put(buildRepertoire(def))), tx.done]);
+    await d.put('meta', POPULAR_VERSION, 'seededPopular');
+  }
+  // Your own repertoires first, then the folders (traps, top 25 openings), then the gambits, most played first.
   const order = (r: Repertoire) => r.rank ?? (r.folder ? 0.5 : 0);
   const repertoires: Repertoire[] = (await d.getAll('repertoires')).sort((a: Repertoire, b: Repertoire) => order(a) - order(b));
   const stats = Object.fromEntries((await d.getAll('stats')).map((s: Stats) => [s.repId, s]));

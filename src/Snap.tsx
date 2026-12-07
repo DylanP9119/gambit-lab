@@ -9,7 +9,7 @@ import { forWhite, formatScore, pvToSan, type PvLine, type Score } from './uci.t
 import { editorFen, positionError } from './position.ts';
 import { isOwn, noteFor, type Repertoire } from './repertoire.ts';
 import { explainMove, hangs } from './mistakes.ts';
-import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, sideAccuracy, saveAccuracy, moveAccuracy, gameRating, EVAL_DEPTH, type Row, type Grade } from './game.ts';
+import { parseGame, locate, rows, exitOf, grade, closestLine, closestRep, isBook, inRep, sideAccuracy, saveAccuracy, moveAccuracy, gameRating, missedChances, chanceReps, EVAL_DEPTH, type Row, type Grade } from './game.ts';
 import { fetchMasters, games, useMasters, type ExplorerData } from './masters.ts';
 import { readBoard, toPlacement, fromPlacement, boardIndex, makeTemplate, type Detected, type PieceType } from './vision.ts';
 import { fileToImg, builtInTemplates } from './snapImage.ts';
@@ -404,6 +404,11 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
   useEffect(() => {
     if (youAcc != null) saveAccuracy(sans, rep.color, youAcc); // shown in My games
   }, [youAcc, sans, rep.color]);
+  // Beginner traps and the best-known gambits the game allowed you and you passed up.
+  const missed = useMemo(
+    () => missedChances(chanceReps(data.repertoires), sans, rep.color),
+    [data.repertoires, sans, rep.color],
+  );
   // Your mistakes and blunders, for "Retry your mistakes".
   const misses = evalsDone ? rs.flatMap((r, i) => (r.mine && (grades[i] === 'Mistake' || grades[i] === 'Blunder') && linesAt(i)?.length ? [i] : [])) : [];
   const yourBook = rs.filter((r) => r.mine && isBook(r) && (!exit || r.ply < exit.row.ply)).length;
@@ -485,6 +490,21 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
             <RepSelect data={data} actions={actions} />
           </div>
           {line && <span className="muted small">Closest line: {line.name}</span>}
+          {missed.length > 0 && (
+            <div className="missed">
+              <span className="panel-title">Missed chances</span>
+              {missed.map((m) => (
+                <p key={m.rep.id} className="small">
+                  Move {Math.floor(m.ply / 2) + 1}: <strong className="mono">{m.san}</strong> would have started{' '}
+                  {m.rep.folder ? 'the trap' : `gambit #${m.rep.rank},`} <strong>{m.rep.name}</strong>. You played{' '}
+                  <span className="mono">{sans[m.ply]}</span>.{' '}
+                  <button type="button" className="btn small-btn" onClick={() => (actions.selectRep(m.rep.id), onDrill(m.line.id))}>
+                    Drill it
+                  </button>
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

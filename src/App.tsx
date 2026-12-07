@@ -67,7 +67,7 @@ export function App() {
       {mode === 'analysis' ? (
         <Analysis {...engineProps} />
       ) : mode === 'games' ? (
-        <Games />
+        <Games data={data} actions={actions} />
       ) : !data ? (
         <main className="main">
           <p className="muted">Loading your repertoires…</p>

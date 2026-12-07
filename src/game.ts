@@ -2,6 +2,7 @@ import { Chess, type Square } from 'chess.js';
 import { parsePgn, replay } from './pgn.ts';
 import { epd, repertoireMoves, type Line, type Repertoire } from './repertoire.ts';
 import { forWhite, whitePercent, type Score } from './uci.ts';
+import { TRAPS_FOLDER } from './data/traps.ts';
 
 export const REPORT_PLIES = 30; // the Bot Coach stops after 15 moves
 export const MIN_MASTER_GAMES = 10; // a move masters played fewer times is a one-off, not theory
@@ -232,4 +233,56 @@ export function mergeAccuracy(rec: unknown) {
 export const savedAccuracy =(sans: string[], color: 'w' | 'b'): number | undefined => readAcc()[`${color}|${sans.join(' ')}`];
 export function saveAccuracy(sans: string[], color: 'w' | 'b', acc: number) {
   localStorage.setItem(ACC_KEY, JSON.stringify({ ...readAcc(), [`${color}|${sans.join(' ')}`]: Math.round(acc * 10) / 10 }));
+}
+
+// What counts as a missed chance: the beginner traps and the 40 most played gambits.
+export const chanceReps = (reps: Repertoire[]) => reps.filter((r) => r.folder === TRAPS_FOLDER || (r.rank ?? Infinity) <= 40);
+
+export interface Missed {
+  rep: Repertoire;
+  line: Line;
+  ply: number; // where the line and the game split, on your move
+  san: string; // the line's move there
+}
+// Openings among `reps` (traps, gambits) the game allowed and you passed up: the game followed one of their lines up to
+// your move, and you played something else. Deepest match first (the opponent's moves made it possible), one per
+// opening, at most `max`. From move 2 on: at move 1 every gambit is "possible".
+export function missedChances(reps: Repertoire[], sans: string[], color: 'w' | 'b', max = 2): Missed[] {
+  const mine = (ply: number) => ply % 2 === (color === 'w' ? 0 : 1);
+  const best: Missed[] = [];
+  for (const rep of reps) {
+    if (rep.color !== color) continue;
+    let top: Missed | null = null;
+    for (const line of rep.lines) {
+      let k = 0;
+      while (k < line.moves.length && k < sans.length && line.moves[k] === sans[k]) k++;
+      if (k >= 2 && k < line.moves.length && k < sans.length && mine(k) && (!top || k > top.ply)) top = { rep, line, ply: k, san: line.moves[k] };
+    }
+    // A longer line of the same opening that you did follow: no miss at this point.
+    if (top && !rep.lines.some((l) => l.moves.length > top!.ply && l.moves[top!.ply] === sans[top!.ply] && sans.slice(0, top!.ply).every((m, i) => l.moves[i] === m))) best.push(top);
+  }
+  return best.sort((a, b) => b.ply - a.ply || (a.rep.rank ?? 0) - (b.rep.rank ?? 0)).slice(0, max);
+}
+
+// The opening to drill for a chess.com opening family you score badly in ("Caro Kann Defense", "Kings Pawn Opening"):
+// one of yours or a built-in set by name, else the one whose lines your games in that family follow furthest. Gambits
+// only by the moves, and only when they follow your games clearly further: there are hundreds, one always fits a bit.
+const normName = (s: string) => s.toLowerCase().replace(/defence/g, 'defense').replace(/[^a-z]/g, '');
+export function studyRep(reps: Repertoire[], family: string, color: 'w' | 'b', games: string[][]): Repertoire | undefined {
+  const mine = reps.filter((r) => r.color === color);
+  const plain = mine.filter((r) => !r.rank);
+  const f = normName(family);
+  const named = plain.find((r) => normName(r.name).startsWith(f));
+  if (named) return named;
+  const depth = (r: Repertoire) =>
+    games.reduce((sum, sans) => {
+      const l = closestLine(r, sans);
+      let k = 0;
+      while (l && k < sans.length && l.moves[k] === sans[k]) k++;
+      return sum + k;
+    }, 0);
+  const best = (rs: Repertoire[]) => rs.map((r) => ({ r, d: depth(r) })).sort((a, b) => b.d - a.d || (a.r.rank ?? 0) - (b.r.rank ?? 0))[0];
+  const p = best(plain), g = best(mine.filter((r) => r.rank));
+  const pick = !g || (p && p.d * 1.4 >= g.d) ? p : g;
+  return pick && pick.d >= 2 * games.length ? pick.r : undefined; // at least a move each on average
 }

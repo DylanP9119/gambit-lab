@@ -7,6 +7,7 @@ export interface PlayedGame {
   timeClass: string;
   color: 'w' | 'b';
   result: 'win' | 'draw' | 'loss';
+  how: string; // chess.com's word for your side: win, checkmated, resigned, timeout, agreed, repetition…
   opponent: string;
   opponentRating: number;
   opening: string; // e.g. "Sicilian Defense Open"
@@ -58,6 +59,7 @@ export function toPlayed(g: ApiGame, user: string): PlayedGame | null {
     timeClass: g.time_class,
     color,
     result: me.result === 'win' ? 'win' : DRAWS.has(me.result) ? 'draw' : 'loss',
+    how: me.result,
     opponent: them.username,
     opponentRating: them.rating,
     opening,

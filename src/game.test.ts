@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import { STARTERS } from './data/starters.ts';
-import { buildRepertoire } from './repertoire.ts';
-import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, sideAccuracy, gameRating, type Row } from './game.ts';
+import { buildRepertoire, type Repertoire } from './repertoire.ts';
+import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, sideAccuracy, gameRating, missedChances, studyRep, type Row } from './game.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const italian = reps.find((r) => r.id === 'italian-w')!;
@@ -93,4 +93,28 @@ test('gameRating: more accurate means higher, within 100-3200', () => {
   assert.equal(gameRating(10), 100);
   assert.equal(gameRating(99), 3200);
   assert.ok(gameRating(68.6) < gameRating(75.8));
+});
+
+test('missedChances: the game allowed a gambit or trap of yours and you played something else', () => {
+  const rep = (id: string, color: 'w' | 'b', pgn: string): Repertoire => buildRepertoire({ id, name: id, eco: '', color, ideas: '', lines: [{ name: id, pgn }] });
+  const evans = rep('evans', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3');
+  const kings = rep('kings', 'w', 'e4 e5 f4 exf4');
+  const game = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6'];
+  const m = missedChances([kings, evans], game, 'w');
+  assert.deepEqual(m.map((x) => [x.rep.id, x.ply, x.san]), [['evans', 6, 'b4'], ['kings', 2, 'f4']]);
+  assert.deepEqual(missedChances([evans], game, 'b'), []); // not your side
+  assert.deepEqual(missedChances([evans], ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4'], 'w'), []); // you played it
+});
+
+test('studyRep: by name (spelling aside), else the opening your games follow furthest', () => {
+  const rep = (id: string, name: string, color: 'w' | 'b', pgn: string, rank?: number): Repertoire => ({ ...buildRepertoire({ id, name, eco: '', color, ideas: '', lines: [{ name, pgn }] }), rank });
+  const caro = rep('caro', 'Caro-Kann Defence', 'b', 'e4 c6 d4 d5');
+  const italian = rep('italian', 'Italian Game', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5');
+  const evans = rep('evans', 'Italian Game: Evans Gambit', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', 16);
+  const reps = [caro, italian, evans];
+  assert.equal(studyRep(reps, 'Caro Kann Defense', 'b', [])?.id, 'caro');
+  assert.equal(studyRep(reps, 'Italian Game', 'w', [])?.id, 'italian'); // yours before the gambit of the same name
+  assert.equal(studyRep(reps, 'Italian Game', 'w', [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4']])?.id, 'italian'); // the gambit is barely deeper
+  assert.equal(studyRep(reps, 'Kings Pawn Opening', 'w', [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6']])?.id, 'italian');
+  assert.equal(studyRep(reps, 'Kings Pawn Opening', 'w', [['d4', 'd5']]), undefined);
 });
