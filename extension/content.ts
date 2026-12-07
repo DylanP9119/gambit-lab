@@ -102,7 +102,7 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possi
   hint.textContent = v.hint ?? '';
   const t = $<HTMLElement>('.trap');
   t.hidden = !trap;
-  t.textContent = trap ? `Trap chance: ${trap.name} wins ${trap.wins} if the bot falls for it. Pick it in the list below to be coached through it.` : '';
+  t.textContent = trap ? `Trap chance: ${trap.name} ${trap.wins === 'a winning attack' ? 'gives you' : 'wins'} ${trap.wins} if the bot falls for it. Pick it in the list below to be coached through it.` : '';
   // The picked opening stays in the list even once the game has left it.
   const picked = focus && !possible.some((p) => p.id === focus) ? stored.reps.find((r) => r.id === focus) : undefined;
   pick.hidden = !possible.length && !focus;

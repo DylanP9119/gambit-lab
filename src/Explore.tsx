@@ -7,7 +7,7 @@ import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
 import { forWhite } from './uci.ts';
 import { cachedMasters, useMasters, type ExplorerMove } from './masters.ts';
-import { addLine, epd, repertoireMoves, stillPossible } from './repertoire.ts';
+import { addLine, epd, repertoireMoves, stillPossible, trapValue, warmTraps } from './repertoire.ts';
 import type { Data, Actions } from './store.ts';
 import { RepSelect } from './Drill.tsx';
 import { EnginePanel, EngineLines, EvalBar, MoveList, dests, engineStatus, sideName, useSearch, type EngineProps } from './ui.tsx';
@@ -104,7 +104,13 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
   // Name of the deepest named position on the path that the explorer has told us about.
   const opening = [...steps].reverse().map((s) => cachedMasters(s.fen)?.opening).find(Boolean) ?? null;
 
-  const possible = useMemo(() => (sans.length ? stillPossible(data.repertoires, sans) : []), [data.repertoires, sans]);
+  useEffect(() => warmTraps(data.repertoires), [data.repertoires]);
+  // What each opening of the side to move wins if the other side falls for it soon; those first, biggest win first.
+  const possible = useMemo(() => {
+    if (!sans.length) return [];
+    const ps = stillPossible(data.repertoires, sans).map((p) => ({ ...p, trap: trapValue(p.rep, sans) }));
+    return ps.sort((a, b) => (b.trap?.score ?? 0) - (a.trap?.score ?? 0));
+  }, [data.repertoires, sans]);
 
   function save() {
     if (!rep) return;
@@ -213,10 +219,10 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
               {possible.length} opening{possible.length > 1 ? 's' : ''} from here
             </span>
             <ul className="possible">
-              {possible.slice(0, 12).map(({ rep: r, line: l, count }) => (
+              {possible.slice(0, 12).map(({ rep: r, line: l, count, trap }) => (
                 <li key={r.id}>
                   <span>
-                    {r.name} <span className="muted small">as {sideName(r.color)} · {count} line{count > 1 ? 's' : ''} · next</span>{' '}
+                    {r.name} {trap && <span className="tag trap">{trap.wins === 'a winning attack' ? 'winning attack' : `wins ${trap.wins}`}</span>} <span className="muted small">as {sideName(r.color)} · {count} line{count > 1 ? 's' : ''} · next</span>{' '}
                     <button type="button" className="move-btn mono" onClick={() => play(l.moves[sans.length])}>
                       {l.moves[sans.length]}
                     </button>

@@ -118,3 +118,10 @@ test('trap chance: named on your move when the bot can fall for a trap that mate
   assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6'.split(' '), 'b'), null); // Stafford: taking back the knight is no win
   assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3'.split(' '), 'b')?.wins, 'checkmate');
 });
+
+test('trap chance: the Fried Liver counts as a winning attack once the bot takes back on d5', () => {
+  const reps = TRAPS.map(buildRepertoire);
+  const sans = 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5'.split(' ');
+  assert.deepEqual(trapChance(reps, sans, 'w'), { name: 'Fried Liver Attack', wins: 'a winning attack' });
+  assert.equal(trapChance(reps, sans.slice(0, 8), 'w'), null);
+});

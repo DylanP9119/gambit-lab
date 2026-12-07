@@ -1,8 +1,7 @@
 import { Chess } from 'chess.js';
 import { REPORT_PLIES, closestRep } from '../src/game.ts';
-import { material } from '../src/material.ts';
 import { movetext } from '../src/pgn.ts';
-import { epd, repertoireMoves, stillPossible, type Repertoire } from '../src/repertoire.ts';
+import { epd, repertoireMoves, stillPossible, trapValue, type Repertoire } from '../src/repertoire.ts';
 
 // The hard gate: chess.com computer games only. Everything else (live, daily, online, analysis) gets nothing.
 export function isBotGame(href: string): boolean {
@@ -79,38 +78,16 @@ export interface Trap {
   name: string;
   wins: string; // "checkmate", "a knight", "4 points"
 }
-const WIN: Record<number, string> = { 2: 'a piece for a pawn', 3: 'a piece', 5: 'a rook', 9: 'the queen' };
-// On your move: an opening for your side (a trap, a gambit, your own line) that the game still follows and that, if the
-// bot falls for it, mates or wins a piece (2+ points, still up at the end of the line) within your next 4 moves. Its name only, never the move.
-export function trapChance(reps: Repertoire[], sans: string[], user: Color, horizon = 8): Trap | null {
-  if (sans.length >= REPORT_PLIES || sans.length % 2 !== (user === 'w' ? 0 : 1)) return null;
-  const now = new Chess();
-  for (const s of sans) now.move(s);
-  const mine = (fen: string) => material(fen).diff * (user === 'w' ? 1 : -1);
-  // Counted from before the bot's last move, so taking back what it just took (a trade) is not a win.
-  const prev = new Chess();
-  for (const s of sans.slice(0, -1)) prev.move(s);
-  const base = mine(prev.fen());
-  let best: { trap: Trap; score: number } | null = null;
+// On your move: an opening for your side (a trap, a gambit, your own line) that the game still follows and that wins
+// something if the bot falls for it soon (see trapValue). Its name only, never the move.
+export function trapChance(reps: Repertoire[], sans: string[], user: Color): Trap | null {
+  if (sans.length >= REPORT_PLIES) return null;
+  let best: (Trap & { score: number }) | null = null;
   for (const { rep } of stillPossible(reps, sans, user)) {
-    for (const l of rep.lines) {
-      if (l.moves.length <= sans.length || !sans.every((m, i) => l.moves[i] === m)) continue;
-      const c = new Chess(now.fen());
-      const gain = [0]; // after each move of the line from here
-      for (const m of l.moves.slice(sans.length, sans.length + horizon)) gain.push((c.move(m), c.isCheckmate() ? 100 : mine(c.fen()) - base));
-      // ...and still up at the end of the line: a piece the bot wins back a few moves later is no win either.
-      for (const m of l.moves.slice(sans.length + horizon)) c.move(m);
-      const kept = c.isCheckmate() ? 100 : mine(c.fen()) - base;
-      for (let i = 1; i < gain.length; i += 2) {
-        // After your move, and after the bot's answer if the line has one: a capture it can take back is no win.
-        const up = gain[i] === 100 ? 100 : Math.min(gain[i], gain[i + 1] ?? gain[i], kept);
-        const score = up >= 2 ? up : 0;
-        if (score && (!best || score > best.score)) best = { trap: { name: rep.name, wins: up === 100 ? 'checkmate' : WIN[up] ?? `${up} points` }, score };
-        if (score) break;
-      }
-    }
+    const v = rep.color === user ? trapValue(rep, sans) : null;
+    if (v && (!best || v.score > best.score)) best = { name: rep.name, ...v };
   }
-  return best?.trap ?? null;
+  return best && { name: best.name, wins: best.wins };
 }
 
 // One move from chess.com's move list, read in page order. With figurine notation on, the piece is an icon carrying

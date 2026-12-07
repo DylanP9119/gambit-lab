@@ -166,6 +166,7 @@ a.btn { text-decoration: none; display: inline-block; }
 
 .tag { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 5px; flex: none; }
 .tag.book { background: #151c08; color: var(--lime); border: 1px solid #3a4a14; }
+.tag.trap { background: #08202a; color: var(--cyan); border: 1px solid #14506b; }
 .tag.yours { background: #2a1410; color: #ffb199; border: 1px solid #6b2a1a; }
 
 .select, .form-row input, .rep-filter, textarea {
