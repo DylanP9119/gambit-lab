@@ -14,13 +14,17 @@ import {
   savedAccuracy,
   saveAccuracy,
   sideAccuracy,
+  mergeAccuracy,
   EVAL_DEPTH,
+  AUTO_REVIEW_SINCE,
 } from "./game.ts";
 
 const USER_KEY = "gambit-lab-chesscom-user";
 const MONTHS = 3;
 const RECENT = 30;
-const AUTO_SINCE = Date.parse("2026-12-06T00:00:00Z");
+// Written by .github/workflows/review.yml every half hour, from GitHub's servers (no need to keep this page open).
+const REVIEWS_URL =
+  "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews.json";
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
@@ -206,8 +210,17 @@ export function Games(engineProps: EngineProps) {
 function useAutoReview(games: PlayedGame[] | null, engineProps: EngineProps) {
   const [results, setResults] = useState(new Map<string, Score | undefined>());
   const [, setSaved] = useState(0); // re-render the list once a game's accuracy is saved
+  // First the reviews GitHub already did; this page reviews only what's newer than its last run.
+  const [fetched, setFetched] = useState(false);
+  useEffect(() => {
+    fetch(REVIEWS_URL, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(mergeAccuracy)
+      .catch(() => {}) // offline or not set up: review here instead
+      .finally(() => setFetched(true));
+  }, []);
   const todo = (games ?? []).find((g) => {
-    if (g.end < AUTO_SINCE) return false;
+    if (!fetched || g.end < AUTO_REVIEW_SINCE) return false;
     try {
       return savedAccuracy(parseGame(g.pgn), g.color) == null;
     } catch {

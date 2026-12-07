@@ -213,7 +213,15 @@ const readAcc = (): Record<string, number> => {
     return {};
   }
 };
-export const savedAccuracy = (sans: string[], color: 'w' | 'b'): number | undefined => readAcc()[`${color}|${sans.join(' ')}`];
+// Adds accuracies reviewed elsewhere (the scheduled GitHub review); what this browser already has wins.
+export function mergeAccuracy(rec: unknown) {
+  if (!rec || typeof rec !== 'object') return;
+  const ok = Object.entries(rec).filter(([, v]) => typeof v === 'number' && v >= 0 && v <= 100);
+  localStorage.setItem(ACC_KEY, JSON.stringify({ ...Object.fromEntries(ok), ...readAcc() }));
+}
+// Games auto-reviewed (here and by the scheduled GitHub review) start from this day; older ones you review by hand.
+export const AUTO_REVIEW_SINCE = Date.parse('2026-12-06T00:00:00Z');
+export const savedAccuracy =(sans: string[], color: 'w' | 'b'): number | undefined => readAcc()[`${color}|${sans.join(' ')}`];
 export function saveAccuracy(sans: string[], color: 'w' | 'b', acc: number) {
   localStorage.setItem(ACC_KEY, JSON.stringify({ ...readAcc(), [`${color}|${sans.join(' ')}`]: Math.round(acc * 10) / 10 }));
 }

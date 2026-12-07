@@ -3,7 +3,7 @@ import { parseInfo, type PvLine } from './uci.ts';
 export const MULTI_PV = 3;
 const MAX_DEPTH = 26; // deep enough for opening study; deeper searches kept every core busy for minutes
 
-const CAP_MS = 4000; // most a search with its own depth may take
+export const CAP_MS = 4000; // most a search with its own depth may take
 
 export interface Search {
   fen: string;

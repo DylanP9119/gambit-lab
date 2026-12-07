@@ -1,0 +1,44 @@
+# Reviews wormm7's new chess.com games every half hour with native Stockfish 19 and saves the accuracies to
+# reviews.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
+name: Review new games
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # GitHub often starts these a few minutes late
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILE: repos/${{ github.repository }}/contents/reviews.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts # the postinstall copies the browser engines, not needed here
+      - name: Get Stockfish 19
+        run: |
+          gh release download sf_19 -R official-stockfish/Stockfish -p stockfish-linux-x86-64-universal.tar.gz -O sf.tgz
+          mkdir sf && tar xzf sf.tgz -C sf
+          echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - name: Previous reviews
+        run: gh api "$FILE?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews.json
+      - run: node scripts/review.ts wormm7 "$SF" reviews.json
+      - name: Save reviews
+        run: |
+          sha=$(gh api "$FILE?ref=reviews" -q .sha)
+          [ "$(git hash-object reviews.json)" = "$sha" ] && exit 0
+          gh api -X PUT "$FILE" -f branch=reviews -f sha="$sha" -f message='Review new games' \
+            -f content="$(base64 -w0 reviews.json)" > /dev/null
