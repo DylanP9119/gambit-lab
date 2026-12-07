@@ -1,5 +1,7 @@
 # Reviews wormm7's new chess.com games every 15 minutes with native Stockfish 19 and saves the accuracies to
 # reviews-2.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
+# GitHub's schedule never fired for this repo (Dec 2026), so each run waits 15 minutes and starts the next one itself;
+# the cron stays as a backup. To stop the chain, disable the workflow in the Actions tab.
 name: Review new games
 
 on:
@@ -9,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to start the next run
 
 concurrency:
   group: review
@@ -17,7 +20,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       FILE: repos/${{ github.repository }}/contents/reviews-2.json
@@ -43,3 +46,8 @@ jobs:
           [ "$(git hash-object reviews.json)" = "$sha" ] && exit 0
           gh api -X PUT "$FILE" -f branch=reviews -f sha="$sha" -f message='Review new games' \
             -f content="$(base64 -w0 reviews.json)" > /dev/null
+      - name: Start the next run in 15 minutes
+        if: always()
+        run: |
+          sleep 840
+          gh workflow run review.yml -R "$GITHUB_REPOSITORY"
