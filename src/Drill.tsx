@@ -6,7 +6,7 @@ import type { Config } from 'chessground/config';
 import type { Key } from 'chessground/types';
 import { Board } from './Board.tsx';
 import { forWhite, uciToMove, type Score } from './uci.ts';
-import { isOwn, noteFor, stillPossible, type Repertoire } from './repertoire.ts';
+import { isOwn, noteFor, stillPossible, trapValue, warmTraps, type Repertoire } from './repertoire.ts';
 import { BOT_DEPTH, pickBookMove, pickEngineMove } from './bot.ts';
 import { fetchMasters } from './masters.ts';
 import { movetext } from './pgn.ts';
@@ -312,7 +312,9 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
   const idx = rep.lines.indexOf(line);
   const next = rep.lines.length > 1 ? rep.lines[(idx + 1) % rep.lines.length] : null;
   const allMoves = fromStart ? extra : [...line.moves, ...extra];
-  const possible = phase === 'free' ? stillPossible(data.repertoires, allMoves, user) : [];
+  useEffect(() => warmTraps(data.repertoires), [data.repertoires]);
+  // Openings that win something if the bot falls for them soon first, biggest win first (see trapValue).
+  const possible = phase === 'free' ? stillPossible(data.repertoires, allMoves, user).map((p) => ({ ...p, trap: trapValue(p.rep, allMoves) })).sort((a, b) => (b.trap?.score ?? 0) - (a.trap?.score ?? 0)) : [];
   function drillOpening(r: Repertoire, lineId: string) {
     if (r.id === rep.id) start(lineId);
     else actions.selectRep(r.id);
@@ -447,10 +449,10 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
               {possible.length} opening{possible.length > 1 ? 's' : ''} for {sideName(user)} still possible
             </span>
             <ul className="possible">
-              {possible.slice(0, 12).map(({ rep: r, line: l, count }) => (
+              {possible.slice(0, 12).map(({ rep: r, line: l, count, trap }) => (
                 <li key={r.id}>
                   <span>
-                    {r.name} <span className="muted small">{count} line{count > 1 ? 's' : ''}</span>
+                    {r.name} {trap && <span className="tag trap">{trap.wins === 'a winning attack' ? 'winning attack' : `wins ${trap.wins}`}</span>} <span className="muted small">{count} line{count > 1 ? 's' : ''}</span>
                   </span>
                   <button type="button" className="btn ghost small" onClick={() => drillOpening(r, l.id)}>
                     Drill
