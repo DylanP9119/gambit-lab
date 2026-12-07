@@ -16,7 +16,7 @@ export interface Data {
   repId: string; // selected repertoire
 }
 
-const TRAPS_VERSION = 2; // bump after editing src/data/traps.ts
+const TRAPS_VERSION = 3; // bump after editing src/data/traps.ts
 const GAMBITS_VERSION = 3; // 2: lines carried on along the masters' moves; 3: finished with Stockfish to move 12, notes
 const POPULAR_VERSION = 1; // bump after running scripts/build-popular.ts
 
