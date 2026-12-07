@@ -114,7 +114,7 @@ test('trap chance: named on your move when the bot can fall for a trap that mate
   assert.match(trapChance(reps, sans, 'w')?.name ?? '', /Légal/);
   assert.equal(trapChance(reps, sans, 'w')?.wins, 'checkmate');
   assert.equal(trapChance(reps, sans.slice(0, 5), 'w'), null); // the bot's move
-  assert.equal(trapChance(reps, ['e4', 'e5'], 'w'), null); // gambits that only win material back
+  assert.equal(trapChance(reps, ['e4', 'e5'], 'w')?.name, "Scholar's Mate"); // not a gambit that only wins material back
   assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6'.split(' '), 'b'), null); // Stafford: taking back the knight is no win
   assert.equal(trapChance(reps, 'e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3'.split(' '), 'b')?.wins, 'checkmate');
 });

@@ -1,0 +1,29 @@
+# Stockfish 19 checks that every trap line in src/data/traps.ts ends with the trap side mating or clearly winning.
+name: Check trap lines
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [src/data/traps.ts, scripts/check-traps.ts]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Get Stockfish 19
+        run: |
+          gh release download sf_19 -R official-stockfish/Stockfish -p stockfish-linux-x86-64-universal.tar.gz -O sf.tgz
+          mkdir sf && tar xzf sf.tgz -C sf
+          echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
+      - run: node scripts/check-traps.ts "$SF"
