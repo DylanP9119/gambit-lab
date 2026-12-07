@@ -183,6 +183,62 @@ export const TRAPS: RepertoireDef[] = [
     ],
   }),
   trap({
+    id: 'trap-halosar',
+    name: 'Halosar Trap',
+    eco: 'D00',
+    color: 'w',
+    ideas: 'Blackmar-Diemer Gambit: White gives the d- and e-pawns for fast development and castles long. Black’s queen grabs pawns, and the d-file and the c7 square become the weak spots.',
+    lines: [
+      {
+        name: 'Black pins the queen with …Bg4',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 {The Blackmar-Diemer Gambit.} exf3 5.Qxf3 Qxd4 {Takes a second pawn.}
+          6.Be3 {Develops with tempo on the queen.} Qb4 7.O-O-O {The rook lands on the open d-file.}
+          Bg4 {Attacks the queen. It looks like it wins it.}
+          8.Nb5 {Ignores the threat: Nxc7 is mate, and taking the queen allows it.} Bxf3 9.Nxc7# {The d1 rook guards d7 and d8.}`,
+      },
+    ],
+  }),
+  trap({
+    id: 'trap-bdg',
+    name: 'Blackmar-Diemer Gambit Traps',
+    eco: 'D00',
+    color: 'w',
+    ideas: 'After 1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3, White is a pawn down for open lines on the f- and d-files. Natural-looking Black moves (taking d4, pinning the knight, saving the e4 pawn) walk into tactics on b7, f5 and f7.',
+    lines: [
+      {
+        name: 'Teichmann: Black takes on d4 after …Bxf3',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 exf3 5.Nxf3 Bg4 6.h3 Bxf3 7.Qxf3 {Two bishops and a queen aimed at b7.}
+          Qxd4 {Grabs a second pawn.} 8.Qxb7 {Hits the a8 rook: White wins it back with interest.}`,
+      },
+      {
+        name: '4…Bf5: Black takes on c3, then d4',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 Bf5 {Holds on to e4.} 5.fxe4 Nxe4 6.Qf3 {Hits f5 and e4.}
+          Nxc3 7.Qxf5 {Takes the bishop, and the c3 knight is still hanging.} Qxd4 {Grabs a pawn and hits b2.}
+          8.Qc8+ {A skewer: the queen checks through the d8 square.} Qd8 9.Qxd8+ Kxd8 10.bxc3 {A piece up.}`,
+      },
+      {
+        name: '4…Bf5: Black grabs d4 after 6.Bd3',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 Bf5 5.fxe4 Nxe4 6.Bd3 {Pins nothing yet, but lines up on e4 and b5.}
+          Qxd4 {Takes the pawn.} 7.Bb5+ {Check: the only good block costs the queen.} Qd7 8.Bxd7+ Nxd7 9.Nxe4 {Queen for a bishop.}`,
+      },
+      {
+        name: '4…Bf5 5.g4: Black takes on f3',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 Bf5 5.g4 {Hits the bishop.} exf3 {Takes a pawn instead of saving the bishop.}
+          6.gxf5 f2+ 7.Kxf2 {Black's pawn is gone and White is a piece up.}`,
+      },
+      {
+        name: '4…e5: Black opens the f-file',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 e5 {Hits back in the centre.} 5.dxe5 exf3 {Takes the pawn and leaves f6 to be hit.}
+          6.Qxd8+ Kxd8 7.exf6 fxg2 8.Bxg2 {White is a piece up.}`,
+      },
+      {
+        name: '4…e5: Black trades queens first',
+        pgn: `1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 e5 5.dxe5 Qxd1+ 6.Kxd1 exf3 {The same greed.}
+          7.exf6 fxg2 8.Bxg2 {A piece up again: the knight on f6 is gone and Black's pawn grab got only two pawns.}`,
+      },
+    ],
+  }),
+  trap({
     id: 'trap-icbm',
     name: 'ICBM Gambit',
     eco: 'A06',
