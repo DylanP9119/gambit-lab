@@ -483,7 +483,7 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
   );
 }
 
-// "Counter": where you went wrong in your own reviewed games while they were still in this opening's lines.
+// "Counter": where you went wrong in your own reviewed games of this opening.
 function Counters({ rep }: { rep: Repertoire }) {
   const counters = useCounters();
   const [open, setOpen] = useState(false);
@@ -491,9 +491,11 @@ function Counters({ rep }: { rep: Repertoire }) {
     const seen = new Map<string, { s: NonNullable<(typeof counters)[string]>; n: number }>();
     for (const [k, s] of Object.entries(counters)) {
       const [color, moves] = k.split('|');
-      if (!s || color !== rep.color || s.ply === 0) continue;
+      if (!s || color !== rep.color || s.ply < 2) continue; // a first-move slip belongs to no one opening
       const sans = moves.split(' ');
-      if (!rep.lines.some((l) => l.moves.length > s.ply && sans.slice(0, s.ply).every((m, i) => l.moves[i] === m))) continue;
+      // The game played this opening: it followed one of its lines for 2 moves each (4 plies), or up to the slip.
+      const need = Math.min(4, s.ply);
+      if (!rep.lines.some((l) => l.moves.length > need && sans.slice(0, need).every((m, i) => l.moves[i] === m))) continue;
       const at = sans.slice(0, s.ply + 1).join(' ');
       seen.set(at, { s, n: (seen.get(at)?.n ?? 0) + 1 });
     }
