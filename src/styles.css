@@ -320,3 +320,4 @@ textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: 1
 .study-btn { cursor: pointer; border: 0; font: inherit; }
 .study-btn:hover { filter: brightness(1.2); }
 .coach p { margin: 8px 0 0; line-height: 1.5; }
+.counter-note { flex-basis: 100%; color: var(--text); }

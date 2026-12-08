@@ -1,5 +1,5 @@
 # Reviews wormm7's new chess.com games every 15 minutes with native Stockfish 19 and saves the accuracies to
-# reviews-2.json on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
+# reviews-2.json (and each game's first opening slip to counters.json) on the `reviews` branch, which My games reads. Its own branch, so these commits never touch main.
 # GitHub's schedule never fired for this repo (Dec 2026), so each run waits 15 minutes and starts the next one itself;
 # the cron stays as a backup. To stop the chain, disable the workflow in the Actions tab.
 name: Review new games
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
-      FILE: repos/${{ github.repository }}/contents/reviews-2.json
+      DIR: repos/${{ github.repository }}/contents
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,14 +38,17 @@ jobs:
           echo "SF=$(find sf -type f -name 'stockfish*' -perm -u+x | head -1)" >> "$GITHUB_ENV"
       - name: Previous reviews
         run: |
-          gh api "$FILE?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews.json
-      - run: node scripts/review.ts wormm7 "$SF" reviews.json
+          gh api "$DIR/reviews-2.json?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews-2.json
+          gh api "$DIR/counters.json?ref=reviews" -H 'Accept: application/vnd.github.raw' > counters.json || echo '{}' > counters.json
+      - run: node scripts/review.ts wormm7 "$SF" reviews-2.json counters.json
       - name: Save reviews
         run: |
-          sha=$(gh api "$FILE?ref=reviews" -q .sha)
-          [ "$(git hash-object reviews.json)" = "$sha" ] && exit 0
-          gh api -X PUT "$FILE" -f branch=reviews -f sha="$sha" -f message='Review new games' \
-            -f content="$(base64 -w0 reviews.json)" > /dev/null
+          for f in reviews-2.json counters.json; do
+            sha=$(gh api "$DIR/$f?ref=reviews" -q .sha 2>/dev/null) || sha= # counters.json: none yet on the first run
+            [ "$(git hash-object $f)" = "$sha" ] && continue
+            gh api -X PUT "$DIR/$f" -f branch=reviews ${sha:+-f sha="$sha"} -f message='Review new games' \
+              -f content="$(base64 -w0 $f)" > /dev/null
+          done
       - name: Start the next run in 15 minutes
         if: always()
         run: |

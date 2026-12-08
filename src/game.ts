@@ -1,7 +1,7 @@
 import { Chess, type Square } from 'chess.js';
 import { parsePgn, replay } from './pgn.ts';
 import { epd, repertoireMoves, type Line, type Repertoire } from './repertoire.ts';
-import { forWhite, whitePercent, type Score } from './uci.ts';
+import { formatScore, forWhite, pvToSan, uciToMove, whitePercent, type PvLine, type Score } from './uci.ts';
 import { TRAPS_FOLDER } from './data/traps.ts';
 
 export const REPORT_PLIES = 30; // the Bot Coach stops after 15 moves
@@ -285,4 +285,34 @@ export function studyRep(reps: Repertoire[], family: string, color: 'w' | 'b', g
   const p = best(plain), g = best(mine.filter((r) => r.rank));
   const pick = !g || (p && p.d * 1.4 >= g.d) ? p : g;
   return pick && pick.d >= 2 * games.length ? pick.r : undefined; // at least a move each on average
+}
+
+// The counter to the opponent's opening that you missed: your first move in the first 15 that Stockfish rates an
+// inaccuracy or worse, with its best line there. null: you met the opening well. Saved by the GitHub review.
+export interface Slip {
+  ply: number;
+  played: string;
+  verdict: Verdict;
+  best: string; // "6…c5 7.Nf3 Nc6"
+  bestEval: string; // White's view, "+0.35"
+  playedEval: string;
+}
+export function firstSlip(sans: string[], side: 'w' | 'b', top: (fen: string) => PvLine | undefined): Slip | null {
+  const g = new Chess();
+  for (const [ply, san] of sans.slice(0, REPORT_PLIES).entries()) {
+    const fen = g.fen();
+    const mover = g.turn();
+    const before = top(fen);
+    const mv = g.move(san);
+    if (mover !== side || !before?.pv.length) continue;
+    const bestMv = uciToMove(before.pv[0]);
+    if (mv.from === bestMv.from && mv.to === bestMv.to) continue;
+    const c = new Chess(g.fen());
+    const after = c.isCheckmate() ? { cp: c.turn() === 'w' ? -100000 : 100000 } : c.isGameOver() ? { cp: 0 } : top(g.fen()) && forWhite(top(g.fen())!.score, c.turn());
+    if (!after) continue;
+    const b = forWhite(before.score, mover);
+    const v = verdict(b, after, mover);
+    if (v) return { ply, played: san, verdict: v, best: pvToSan(fen, before.pv, 3), bestEval: formatScore(b), playedEval: formatScore(after) };
+  }
+  return null;
 }

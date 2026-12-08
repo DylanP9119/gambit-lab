@@ -14,7 +14,9 @@ import {
   studyRep,
   missedChances,
   chanceReps,
+  type Slip,
 } from "./game.ts";
+import { moveLabel } from "./pgn.ts";
 import { coachTips } from "./coach.ts";
 import type { Actions, Data } from "./store.ts";
 
@@ -26,6 +28,8 @@ const AUTO_USER = "wormm7";
 // Written by .github/workflows/review.yml every 15 minutes, from GitHub's servers (no need to keep this page open).
 const REVIEWS_URL =
   "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews-2.json";
+const COUNTERS_URL =
+  "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/counters.json";
 const RECHECK_MS = 5 * 60_000; // look for new games this often while My games is open
 
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
@@ -64,7 +68,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useGitHubReviews(games);
+  const counters = useGitHubReviews(games);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -217,6 +221,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
                   <span className="muted small">{g.opening}</span>
                 </span>
                 <ReviewLink g={g} auto={localStorage.getItem(USER_KEY)?.toLowerCase() === AUTO_USER} />
+                <Counter g={g} counters={counters} />
               </div>
             ))}
           </div>
@@ -235,13 +240,52 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
 // game list reloads, so a newly reviewed game turns into its accuracy without a page refresh.
 function useGitHubReviews(games: PlayedGame[] | null) {
   const [, setFetched] = useState(0);
+  const [counters, setCounters] = useState<Record<string, Slip | null>>({});
   useEffect(() => {
     fetch(REVIEWS_URL, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then(mergeAccuracy)
       .catch(() => {}) // offline: the list just shows Review
       .finally(() => setFetched((n) => n + 1));
+    fetch(COUNTERS_URL, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(setCounters)
+      .catch(() => {});
   }, [games]);
+  return counters;
+}
+
+// "Counter": where you went wrong against the opponent's opening, from GitHub's review (game.ts firstSlip).
+// Nothing until the game is reviewed; "Clean" when your first 15 moves had no inaccuracy.
+function Counter({ g, counters }: { g: PlayedGame; counters: Record<string, Slip | null> }) {
+  const [open, setOpen] = useState(false);
+  let key = "";
+  try {
+    key = `${g.color}|${parseGame(g.pgn).join(" ")}`;
+  } catch {
+    return null;
+  }
+  if (!(key in counters)) return null;
+  const s = counters[key];
+  if (!s)
+    return (
+      <span className="tag book" title="No inaccuracy in your first 15 moves against their opening">
+        Clean
+      </span>
+    );
+  return (
+    <>
+      <button type="button" className="btn ghost small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Counter
+      </button>
+      {open && (
+        <div className="note counter-note">
+          Move {Math.floor(s.ply / 2) + 1}: you played <strong className="mono">{moveLabel(s.ply, s.played)}</strong>, {s.verdict === "Inaccuracy" ? "an inaccuracy" : `a ${s.verdict.toLowerCase()}`} ({s.playedEval}).
+          The best counter there: <strong className="mono">{s.best}</strong> ({s.bestEval}).
+        </div>
+      )}
+    </>
+  );
 }
 
 // The coach's tips (src/coach.ts) for the games on screen. Not memoized on accuracy: GitHub's reviews arrive later.

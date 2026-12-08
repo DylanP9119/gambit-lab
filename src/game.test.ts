@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import { STARTERS } from './data/starters.ts';
 import { buildRepertoire, type Repertoire } from './repertoire.ts';
-import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, sideAccuracy, gameRating, missedChances, studyRep, type Row } from './game.ts';
+import { parseGame, locate, rows, exitOf, verdict, closestLine, closestRep, moveAccuracy, accuracy, sideAccuracy, gameRating, missedChances, studyRep, firstSlip, type Row } from './game.ts';
+import type { Score } from './uci.ts';
 
 const reps = STARTERS.map(buildRepertoire);
 const italian = reps.find((r) => r.id === 'italian-w')!;
@@ -117,4 +118,19 @@ test('studyRep: by name (spelling aside), else the opening your games follow fur
   assert.equal(studyRep(reps, 'Italian Game', 'w', [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'b4']])?.id, 'italian'); // the gambit is barely deeper
   assert.equal(studyRep(reps, 'Kings Pawn Opening', 'w', [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6']])?.id, 'italian');
   assert.equal(studyRep(reps, 'Kings Pawn Opening', 'w', [['d4', 'd5']]), undefined);
+});
+
+test('firstSlip: your first opening move Stockfish rates a mistake, with its best line', () => {
+  // A fake engine: every position 0.00 with best move e2e4/e7e5, except after 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6??, mate.
+  const sans = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
+  const fens: string[] = [];
+  const c = new Chess();
+  for (const s of sans) (fens.push(c.fen()), c.move(s));
+  const top = (fen: string) => ({ multipv: 1, depth: 12, score: (fen === fens[6] ? { mate: 1 } : { cp: 0 }) as Score, pv: [fen === fens[5] ? 'g7g6' : fen.split(' ')[1] === 'w' ? 'g1f3' : 'g8f6'] });
+  const s = firstSlip(sans, 'b', top)!;
+  assert.equal(s.ply, 5);
+  assert.equal(s.played, 'Nf6');
+  assert.equal(s.verdict, 'Blunder');
+  assert.match(s.best, /^3…g6/);
+  assert.equal(firstSlip(sans.slice(0, 4), 'b', top), null);
 });
