@@ -240,19 +240,35 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
 // game list reloads, so a newly reviewed game turns into its accuracy without a page refresh.
 function useGitHubReviews(games: PlayedGame[] | null) {
   const [, setFetched] = useState(0);
-  const [counters, setCounters] = useState<Record<string, Slip | null>>({});
   useEffect(() => {
     fetch(REVIEWS_URL, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then(mergeAccuracy)
       .catch(() => {}) // offline: the list just shows Review
       .finally(() => setFetched((n) => n + 1));
+  }, [games]);
+  return useCounters(games);
+}
+
+// Each reviewed game's first opening slip (key: your colour|the moves), refetched when `dep` changes.
+export function useCounters(dep?: unknown) {
+  const [counters, setCounters] = useState<Record<string, Slip | null>>({});
+  useEffect(() => {
     fetch(COUNTERS_URL, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : {}))
       .then(setCounters)
-      .catch(() => {});
-  }, [games]);
+      .catch(() => {}); // offline: no Counter buttons
+  }, [dep]);
   return counters;
+}
+
+export function SlipNote({ s }: { s: Slip }) {
+  return (
+    <div className="note counter-note">
+      Move {Math.floor(s.ply / 2) + 1}: you played <strong className="mono">{moveLabel(s.ply, s.played)}</strong>, {s.verdict === "Inaccuracy" ? "an inaccuracy" : `a ${s.verdict.toLowerCase()}`} ({s.playedEval}).
+      The best counter there: <strong className="mono">{s.best}</strong> ({s.bestEval}).
+    </div>
+  );
 }
 
 // "Counter": where you went wrong against the opponent's opening, from GitHub's review (game.ts firstSlip).
@@ -278,12 +294,7 @@ function Counter({ g, counters }: { g: PlayedGame; counters: Record<string, Slip
       <button type="button" className="btn ghost small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
         Counter
       </button>
-      {open && (
-        <div className="note counter-note">
-          Move {Math.floor(s.ply / 2) + 1}: you played <strong className="mono">{moveLabel(s.ply, s.played)}</strong>, {s.verdict === "Inaccuracy" ? "an inaccuracy" : `a ${s.verdict.toLowerCase()}`} ({s.playedEval}).
-          The best counter there: <strong className="mono">{s.best}</strong> ({s.bestEval}).
-        </div>
-      )}
+      {open && <SlipNote s={s} />}
     </>
   );
 }

@@ -14,6 +14,7 @@ import { explainMove, hangs } from './mistakes.ts';
 import { gamboSays, type GamboEvent } from './gambo.ts';
 import { Gambo } from './Gambo.tsx';
 import type { Data, Actions } from './store.ts';
+import { SlipNote, useCounters } from './Games.tsx';
 import { moveSfx, sfx } from './sound.ts';
 import { Confetti, EvalBar, MoveList, dests, moveLabel, sideName, useSearch, type EngineProps } from './ui.tsx';
 
@@ -464,6 +465,8 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
           </div>
         )}
 
+        <Counters rep={rep} />
+
         <div className="panel">
           <span className="panel-title">Moves</span>
           <MoveList sans={phase === 'free' ? allMoves : line.moves.slice(0, ply)} pending={phase === 'play' && userTurn(ply) && ply < n} />
@@ -477,6 +480,40 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
         )}
       </aside>
     </main>
+  );
+}
+
+// "Counter": where you went wrong in your own reviewed games while they were still in this opening's lines.
+function Counters({ rep }: { rep: Repertoire }) {
+  const counters = useCounters();
+  const [open, setOpen] = useState(false);
+  const slips = useMemo(() => {
+    const seen = new Map<string, { s: NonNullable<(typeof counters)[string]>; n: number }>();
+    for (const [k, s] of Object.entries(counters)) {
+      const [color, moves] = k.split('|');
+      if (!s || color !== rep.color || s.ply === 0) continue;
+      const sans = moves.split(' ');
+      if (!rep.lines.some((l) => l.moves.length > s.ply && sans.slice(0, s.ply).every((m, i) => l.moves[i] === m))) continue;
+      const at = sans.slice(0, s.ply + 1).join(' ');
+      seen.set(at, { s, n: (seen.get(at)?.n ?? 0) + 1 });
+    }
+    return [...seen.values()].sort((a, b) => a.s.ply - b.s.ply);
+  }, [counters, rep]);
+  if (!slips.length) return null;
+  return (
+    <div className="panel">
+      <span className="panel-title">Your games in this opening</span>
+      <button type="button" className="btn ghost small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Counter ({slips.length})
+      </button>
+      {open &&
+        slips.map(({ s, n }, i) => (
+          <div key={i} className="row-item">
+            <SlipNote s={s} />
+            {n > 1 && <span className="muted small">in {n} games</span>}
+          </div>
+        ))}
+    </div>
   );
 }
 
