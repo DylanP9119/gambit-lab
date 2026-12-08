@@ -18,7 +18,7 @@ export interface Data {
 
 const TRAPS_VERSION = 6; // bump after editing src/data/traps.ts
 const GAMBITS_VERSION = 3; // 2: lines carried on along the masters' moves; 3: finished with Stockfish to move 12, notes
-const POPULAR_VERSION = 1; // bump after running scripts/build-popular.ts
+const POPULAR_VERSION = 2; // bump after running scripts/build-popular.ts
 
 const db = openDB('gambit-lab', 1, {
   upgrade(d) {

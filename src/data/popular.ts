@@ -41,11 +41,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "c4 Nf6 Nc3 g6 e4 d6 d4 Bg7 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4 Nh5 Re1 f5 Ng5 Nf6 Bf3"
    },
    {
-    "name": "English Opening: 1...e5",
+    "name": "English Opening: 1…e5",
     "pgn": "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Bg2 Nb6 O-O Be7 a3 O-O b4 Be6 Rb1 f6 d3 a5 b5"
    },
    {
-    "name": "English Opening: 1...e6",
+    "name": "English Opening: 1…e6",
     "pgn": "c4 e6 Nf3 d5 g3 Nf6 Bg2 Be7 O-O O-O b3 c5 Bb2 Nc6 e3 b6 Nc3 Bb7 cxd5 Nxd5 Nxd5 Qxd5 d4"
    }
   ]
@@ -63,11 +63,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4 Qc7 Nbd2"
    },
    {
-    "name": "Ruy Lopez: 3...Nf6",
+    "name": "Ruy Lopez: 3…Nf6",
     "pgn": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8 Nc3 Ke8 h3 h5 Bf4 Be7 Rad1"
    },
    {
-    "name": "Ruy Lopez: 3...f5",
+    "name": "Ruy Lopez: 3…f5",
     "pgn": "e4 e5 Nf3 Nc6 Bb5 f5 Nc3 fxe4 Nxe4 Nf6 Nxf6+ Qxf6 Qe2 Be7 Bxc6 bxc6 Nxe5 Qe6 d4 Bf6 c3 O-O Ng4"
    }
   ]
@@ -261,11 +261,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a5 h3 h6 Nbd2 Be6 Bb5 Qb8 Nf1 Qa7 Be3"
    },
    {
-    "name": "Italian Game: 3...Nf6",
+    "name": "Italian Game: 3…Nf6",
     "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1 a5 h3 h6 Nbd2 Be6 Bb5 Qb8 Nf1 Qa7 Be3"
    },
    {
-    "name": "Italian Game: 3...Be7",
+    "name": "Italian Game: 3…Be7",
     "pgn": "e4 e5 Nf3 Nc6 Bc4 Be7 d4 d6 dxe5 dxe5 Qxd8+ Bxd8 Nc3 Nf6 Be3 a6 h3 Be7 Ng5 O-O O-O-O Nd8 f4"
    }
   ]
@@ -349,11 +349,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O dxc4 Qc2 a6 a4 Bd7 Qxc4 Bc6 Bg5 Bd5 Qc2 Be4 Qc1"
    },
    {
-    "name": "Catalan Opening: 3...Bb4+",
+    "name": "Catalan Opening: 3…Bb4+",
     "pgn": "d4 Nf6 c4 e6 g3 Bb4+ Bd2 Be7 Bg2 d5 Nf3 O-O O-O c6 Qc2 b6 Rd1 Nbd7 Bf4 Bb7 Ne5 Nh5 Bd2"
    },
    {
-    "name": "Catalan Opening: 3...c5",
+    "name": "Catalan Opening: 3…c5",
     "pgn": "d4 Nf6 c4 e6 g3 c5 d5 exd5 cxd5 d6 Nc3 g6 Bg2 Bg7 Nf3 O-O O-O Re8 Bf4 Bf5 Nh4 Bg4 Qd2"
    }
   ]
@@ -459,11 +459,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4 Ba6 b3 g6 f4 d6 Qf2 Nf6 Be2"
    },
    {
-    "name": "Scotch Game: 3...d6",
+    "name": "Scotch Game: 3…d6",
     "pgn": "e4 e5 Nf3 Nc6 d4 d6 Bb5 Bd7 Nc3 exd4 Nxd4 g6 Be3 Bg7 Qd2 Nf6 Bxc6 bxc6 Bh6 Bxh6 Qxh6 Ng4 Qd2"
    },
    {
-    "name": "Scotch Game: 3...Nxd4",
+    "name": "Scotch Game: 3…Nxd4",
     "pgn": "e4 e5 Nf3 Nc6 d4 Nxd4 Nxd4 exd4 Qxd4 Ne7 Nc3 Nc6 Qe3 Bb4 Bd2 O-O O-O-O d6 Qg3 Be6 f4 f6 Nd5"
    }
   ]
@@ -525,11 +525,11 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6 Bg5 Bxc3 bxc3 Qe7 Re1 Nd8 d4 Ne6 Bc1 c5 Bf1"
    },
    {
-    "name": "Four Knights Game: 4...Nd4",
+    "name": "Four Knights Game: 4.Bb5 Nd4",
     "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Nd4 Ba4 c6 Nxe5 d6 Nf3 Bg4 d3 d5 exd5 Nxd5 O-O Be7 Re1 a5 Bb3"
    },
    {
-    "name": "Four Knights Game: 4...Bd6",
+    "name": "Four Knights Game: 4.Bb5 Bd6",
     "pgn": "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bd6 d3 h6 a3 a6 Bc4 Bc5 Be3 d6 Bxc5 dxc5 Nd5 O-O Ne3 Re8 h4"
    }
   ]
@@ -547,12 +547,176 @@ export const POPULAR: RepertoireDef[] = [
     "pgn": "Nf3 d5 c4 c6 e3 Nf6 Nc3 e6 b3 Bd6 Bb2 O-O Be2 Nbd7 Qc2 Re8 O-O b6 d4 Bb7 Rad1 Qe7 Rfe1"
    },
    {
-    "name": "Réti Opening: 2...e6",
+    "name": "Réti Opening: 2…c6 3.e3 Nf6 4.Nc3 a6",
+    "pgn": "Nf3 d5 c4 c6 e3 Nf6 Nc3 a6 d4 b5 b3 Bg4 Be2 e6 O-O Nbd7 h3 Bh5 Bb2 Bd6 Ne5 Bxe2 Nxe2"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 Nf6 4.Nc3 g6",
+    "pgn": "Nf3 d5 c4 c6 e3 Nf6 Nc3 g6 d4 Bg7 Be2 O-O O-O dxc4 Bxc4 Bg4 h3 Bxf3 Qxf3 Nbd7 Rd1 e5 d5"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 Nf6 4.Nc3 Bg4",
+    "pgn": "Nf3 d5 c4 c6 e3 Nf6 Nc3 Bg4 Qb3 Qb6 Ne5 Be6 d4 Nbd7 Nxd7 Bxd7 Na4 Qxb3 axb3 O-O-O f3 e6 c5"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 e6",
+    "pgn": "Nf3 d5 c4 c6 e3 e6 b3 Nf6 Bb2 Nbd7 Be2 Bd6 d4 O-O O-O b6 Nc3 Bb7 Qc2 Qe7 Rad1 Rad8 Rfe1"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 e6 4.b3 f5",
+    "pgn": "Nf3 d5 c4 c6 e3 e6 b3 f5 Bb2 Nf6 Be2 Bd6 O-O O-O d4 Qe7 Qc1 b6 Ba3 Bb7 Bxd6 Qxd6 Qa3"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 e6 4.b3 Nd7",
+    "pgn": "Nf3 d5 c4 c6 e3 e6 b3 Nd7 Bb2 Ngf6 Be2 Bd6 d4 O-O O-O b6 Nc3 Bb7 Qc2 Qe7 Rad1 Rad8 Rfe1"
+   },
+   {
+    "name": "Réti Opening: 2…c6 3.e3 e6 4.b3 Be7",
+    "pgn": "Nf3 d5 c4 c6 e3 e6 b3 Be7 Bb2 Bf6 d4 Ne7 Bd3 c5 cxd5 Nxd5 O-O cxd4 Nxd4 O-O Nc3 Bxd4 exd4"
+   },
+   {
+    "name": "Réti Opening: 2…e6",
     "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 Be7 O-O O-O b3 c5 Bb2 Nc6 e3 b6 Nc3 Bb7 cxd5 Nxd5 Nxd5 Qxd5 d4"
    },
    {
-    "name": "Réti Opening: 2...d4",
+    "name": "Réti Opening: 2…e6 3.g3 Nf6 4.Bg2 dxc4",
+    "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 dxc4 Qa4+ Nbd7 Qxc4 a6 Qc2 c5 Nc3 Qc7 O-O b6 d4 Bb7 Bf4 Bd6 Bxd6"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 Nf6 4.Bg2 d4",
+    "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 d4 O-O c5 e3 Nc6 exd4 cxd4 d3 Bd6 Bg5 h6 Bxf6 Qxf6 Nbd2 Qe7 a3"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 Nf6 4.Bg2 c5",
+    "pgn": "Nf3 d5 c4 e6 g3 Nf6 Bg2 c5 O-O d4 e3 Nc6 exd4 cxd4 d3 Bd6 Bg5 h6 Bxf6 Qxf6 Nbd2 Qe7 a3"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 dxc4",
+    "pgn": "Nf3 d5 c4 e6 g3 dxc4 Qa4+ Nd7 Bg2 a6 Qxc4 b5 Qc2 Bb7 O-O Ngf6 a4 c5 d3 Be7 Nc3 Qb6 axb5"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 dxc4 4.Qa4+ Bd7",
+    "pgn": "Nf3 d5 c4 e6 g3 dxc4 Qa4+ Bd7 Qxc4 c5 Bg2 Bc6 O-O Nf6 Nc3 Nbd7 e4 Be7 Qe2 e5 d3 O-O b3"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 dxc4 4.Qa4+ c6",
+    "pgn": "Nf3 d5 c4 e6 g3 dxc4 Qa4+ c6 Qxc4 b5 Qc2 Bb7 Bg2 Nd7 O-O Ngf6 a4 a6 Nc3 Be7 d4 O-O Bg5"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c6",
+    "pgn": "Nf3 d5 c4 e6 g3 c6 b3 Nf6 Bg2 Nbd7 Bb2 Bd6 O-O O-O d4 Ne4 Nbd2 f5 Ne5 Nxe5 dxe5 Bc5 Nxe4"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c6 4.b3 f5",
+    "pgn": "Nf3 d5 c4 e6 g3 c6 b3 f5 Bg2 Nf6 O-O Bd6 Bb2 O-O d3 Qe7 Nc3 Nbd7 Qc2 e5 cxd5 Nxd5 Nd2"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c6 4.b3 a5",
+    "pgn": "Nf3 d5 c4 e6 g3 c6 b3 a5 Bb2 a4 Bg2 Nf6 O-O Nbd7 d3 Qa5 Bc3 Bb4 Bxb4 Qxb4 Nbd2 axb3 axb3"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c6 4.b3 b5",
+    "pgn": "Nf3 d5 c4 e6 g3 c6 b3 b5 Bg2 Ba6 cxd5 cxd5 O-O Nf6 Bb2 Be7 d3 O-O Nbd2 Nc6 Rc1 Qb6 Qc2"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c5",
+    "pgn": "Nf3 d5 c4 e6 g3 c5 Bg2 Nc6 O-O Nf6 cxd5 exd5 d4 Be7 Nc3 O-O Bg5 cxd4 Nxd4 h6 Be3 Re8 Rc1"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c5 4.Bg2 Nf6",
+    "pgn": "Nf3 d5 c4 e6 g3 c5 Bg2 Nf6 O-O d4 e3 Nc6 exd4 cxd4 d3 Bd6 Bg5 h6 Bxf6 Qxf6 Nbd2 Qe7 a3"
+   },
+   {
+    "name": "Réti Opening: 2…e6 3.g3 c5 4.Bg2 d4",
+    "pgn": "Nf3 d5 c4 e6 g3 c5 Bg2 d4 O-O Nc6 e3 Nf6 exd4 cxd4 d3 Bd6 Bg5 h6 Bxf6 Qxf6 Nbd2 Qe7 a3"
+   },
+   {
+    "name": "Réti Opening: 2…d4",
     "pgn": "Nf3 d5 c4 d4 b4 c5 e3 Nf6 b5 Qc7 g3 e5 d3 Bd6 Bg2 O-O O-O h6 a4 a6 Na3 Re8 Re1"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 c5 4.e3 dxe3",
+    "pgn": "Nf3 d5 c4 d4 b4 c5 e3 dxe3 fxe3 cxb4 d4 Nf6 Bd3 g6 a3 bxa3 O-O Bg7 Bxa3 O-O Nc3 Nc6 Qe1"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 c5 4.e3 f6",
+    "pgn": "Nf3 d5 c4 d4 b4 c5 e3 f6 bxc5 e5 exd4 exd4 Bd3 Bxc5 O-O Ne7 Ba3 Bxa3 Nxa3 Nbc6 Rb1 O-O c5"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 f6",
+    "pgn": "Nf3 d5 c4 d4 b4 f6 e3 e5 c5 a5 Qa4+ Bd7 b5 Bxc5 Bc4 Ne7 exd4 exd4 Ba3 Na6 O-O Nb4 Re1"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 f6 4.e3 dxe3",
+    "pgn": "Nf3 d5 c4 d4 b4 f6 e3 dxe3 fxe3 e5 a3 e4 Nd4 c5 bxc5 f5 Qb3 Nc6 Bb2 Nf6 Be2 Bxc5 Qb5"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 Bg4",
+    "pgn": "Nf3 d5 c4 d4 b4 Bg4 Qb3 Nf6 g3 a5 b5 a4 Qd3 c5 Bg2 Nbd7 h3 Bh5 Qc2 h6 d3 g5 Nbd2"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 Bg4 4.Qb3 Bxf3",
+    "pgn": "Nf3 d5 c4 d4 b4 Bg4 Qb3 Bxf3 Qxf3 c6 g3 e5 Qb3 Nf6 Bg2 Nbd7 O-O a5 b5 Nc5 Qd1 Rc8 d3"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 Bg4 4.Qb3 a5",
+    "pgn": "Nf3 d5 c4 d4 b4 Bg4 Qb3 a5 b5 a4 Qd3 c5 g3 Nd7 Bg2 e5 Qc2 Bd6 d3 Ne7 Nbd2 Ng6 h3"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 Bg4 4.Qb3 c6",
+    "pgn": "Nf3 d5 c4 d4 b4 Bg4 Qb3 c6 Bb2 Bxf3 Qxf3 e5 Qb3 Nf6 d3 Bd6 Nd2 O-O g3 Nbd7 Bg2 a5 a3"
+   },
+   {
+    "name": "Réti Opening: 2…d4 3.b4 g6",
+    "pgn": "Nf3 d5 c4 d4 b4 g6 Bb2 Bg7 e3 e5 exd4 exd4 d3 Ne7 Nbd2 O-O Nb3 Nf5 Kd2 a5 Nxa5 c5 Nb3"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Nf6 Bxc4 e6 O-O c5 d4 a6 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 Nf6 4.Bxc4 a6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Nf6 Bxc4 a6 d4 e6 O-O c5 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 Be6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Be6 Na3 Nf6 Nxc4 Bd5 Be2 e6 O-O Be7 b3 c5 Bb2 O-O Rc1 Nbd7 Qc2 b6 Nce5"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 Be6 4.Na3 a6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Be6 Na3 a6 Nxc4 b5 Nce5 f6 Nd3 Bf7 Nc5 e5 d4 Bxc5 dxc5 Qxd1+ Kxd1 Nc6 Bd2"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 Be6 4.Na3 c5",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Be6 Na3 c5 Nxc4 Nc6 b3 Bd5 Bb2 f6 d4 cxd4 Nxd4 e5 Nb5 Bb4+ Bc3 Bxc3+ Nxc3"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 Be6 4.Na3 Bd5",
+    "pgn": "Nf3 d5 c4 dxc4 e3 Be6 Na3 Bd5 Nxc4 e6 b3 Nf6 Bb2 Be7 Be2 O-O O-O c5 Rc1 Nbd7 Qc2 b6 Nce5"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 e6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 e6 Bxc4 Nf6 O-O c5 d4 a6 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 e6 4.Bxc4 c5",
+    "pgn": "Nf3 d5 c4 dxc4 e3 e6 Bxc4 c5 O-O Nf6 d4 a6 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 e6 4.Bxc4 a6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 e6 Bxc4 a6 O-O Nf6 d4 c5 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 c5",
+    "pgn": "Nf3 d5 c4 dxc4 e3 c5 Bxc4 e6 O-O Nf6 d4 a6 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 c5 4.Bxc4 Nf6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 c5 Bxc4 Nf6 O-O e6 d4 a6 dxc5 Bxc5 Qxd8+ Kxd8 Be2 Ke7 Nbd2 Bd7 b3 Bb5 Nc4"
+   },
+   {
+    "name": "Réti Opening: 2…dxc4 3.e3 c5 4.Bxc4 Nc6",
+    "pgn": "Nf3 d5 c4 dxc4 e3 c5 Bxc4 Nc6 d4 e6 O-O Nf6 Qe2 cxd4 Rd1 Be7 exd4 O-O Nc3 Na5 Bd3 b6 Bg5"
    }
   ]
  }

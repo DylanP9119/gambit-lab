@@ -1,9 +1,10 @@
 // Builds src/data/popular.ts: the 25 most played openings, ranked by how many master games reached each one's position
 // (lichess masters explorer). Each line follows the masters' most-played moves to move 12; the opponent's three most
-// played replies at the opening's position are lines of their own. Run: node scripts/build-popular.ts (~15 minutes).
+// played replies at the opening's position are lines of their own (every common reply, 3 moves deep, for DEEP openings). Run: node scripts/build-popular.ts (~15 minutes).
 import { writeFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import type { RepertoireDef } from '../src/repertoire.ts';
+import { movetext } from '../src/pgn.ts';
 
 const TOP_FOLDER = 'Top 25 openings, most played first';
 
@@ -66,6 +67,9 @@ const play = (sans: string[]) => {
   return c;
 };
 
+// Openings whose lines cover every common reply, three opponent moves deep, instead of the top three replies.
+const DEEP: Record<string, number> = { 'Réti Opening': 3 };
+
 const MIN_GAMES = 1; // mainstream openings: any master game beats stopping short of move 12
 const PLIES = 24; // move 12: the middlegame
 async function extend(sans: string[], color: 'w' | 'b'): Promise<string[]> {
@@ -88,16 +92,25 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+
 const out: RepertoireDef[] = [];
 for (const [i, o] of ranked.slice(0, 25).entries()) {
   const lines = [{ name: o.name, pgn: (await extend(o.sans, o.color)).join(' ') }];
-  // The opponent's most played replies at the first point after the opening's position where it's their move.
-  let at = o.sans.length;
+  // The opponent's replies at the first point after the opening's position where it's their move: the three most played,
+  // or for a DEEP opening every reply with 3%+ of the games, branched again at the opponent's next moves.
+  const depth = DEEP[o.name] ?? 1;
+  const branch = async (at: string[], left: number) => {
+    const d = await masters(play(at).fen());
+    const replies = depth === 1 ? d.moves.slice(0, 3) : d.moves.filter((m) => total(m) >= 0.03 * total(d));
+    for (const m of replies) {
+      if (total(m) < MIN_GAMES) continue;
+      const prefix = [...at, m.san];
+      let line = lines.find((l) => (l.pgn + ' ').startsWith(prefix.join(' ') + ' '))?.pgn.split(' ');
+      if (!line) {
+        line = await extend(prefix, o.color);
+        lines.push({ name: `${o.name}: ${movetext(prefix, o.sans.length)}`, pgn: line.join(' ') });
+      }
+      if (left > 1 && line.length > prefix.length + 1) await branch(line.slice(0, prefix.length + 1), left - 1);
+    }
+  };
   const main = lines[0].pgn.split(' ');
-  if (play(main.slice(0, at)).turn() === o.color) at++;
-  for (const m of (await masters(play(main.slice(0, at)).fen())).moves.slice(0, 3)) {
-    if (total(m) < MIN_GAMES) continue;
-    const prefix = [...main.slice(0, at), m.san];
-    if (lines.some((l) => (l.pgn + ' ').startsWith(prefix.join(' ') + ' '))) continue;
-    lines.push({ name: `${o.name}: ${Math.floor(at / 2) + 1}${at % 2 ? '...' : '.'}${m.san}`, pgn: (await extend(prefix, o.color)).join(' ') });
-  }
+  await branch(main.slice(0, o.sans.length + (play(main.slice(0, o.sans.length)).turn() === o.color ? 1 : 0)), depth);
   out.push({ id: `top-${String(i + 1).padStart(2, '0')}-${slug(o.name)}`, name: o.name, eco: '', color: o.color, ideas: o.ideas, folder: TOP_FOLDER, lines });
   console.log(`${i + 1}. ${o.name}: ${o.games} master games, ${lines.length} lines`);
 }
