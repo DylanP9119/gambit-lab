@@ -105,12 +105,14 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
   const opening = [...steps].reverse().map((s) => cachedMasters(s.fen)?.opening).find(Boolean) ?? null;
 
   useEffect(() => warmTraps(data.repertoires), [data.repertoires]);
-  // What each opening of the side to move wins if the other side falls for it soon; those first, biggest win first.
+  // Openings for the side you play (the one at the bottom of the board) first; within each side, the ones that win
+  // material if the other side falls for them soon, biggest win first.
   const possible = useMemo(() => {
     if (!sans.length) return [];
+    const you = flipped ? 'b' : 'w';
     const ps = stillPossible(data.repertoires, sans).map((p) => ({ ...p, trap: trapValue(p.rep, sans) }));
-    return ps.sort((a, b) => (b.trap?.score ?? 0) - (a.trap?.score ?? 0));
-  }, [data.repertoires, sans]);
+    return ps.sort((a, b) => Number(b.rep.color === you) - Number(a.rep.color === you) || (b.trap?.score ?? 0) - (a.trap?.score ?? 0));
+  }, [data.repertoires, sans, flipped]);
 
   function save() {
     if (!rep) return;
