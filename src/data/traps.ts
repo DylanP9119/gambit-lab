@@ -265,6 +265,26 @@ export const TRAPS: RepertoireDef[] = [
           6.Nxf7 {Same idea.} Kxf7 7.Bxg6+ {The bishop takes with check and draws the h-pawn away.} hxg6
           8.Qxd8 {Queen for a knight and bishop again.}`,
       },
+      {
+        name: '1.Nf3 first: Black kicks the knight with 5…h6 and takes on g6',
+        pgn: `1.Nf3 {Knight first: …d5 is Black's most common reply to 1.Nf3, far more than to 1.e4.} d5 2.e4 {Now the gambit.} dxe4 3.Ng5 {Hits the e4 pawn and eyes f7.} Nf6 4.d3 {Gives a second pawn to open the d-file.}
+          exd3 5.Bxd3 h6 {Looks natural: it kicks the knight. It's the mistake.}
+          6.Nxf7 {The knight takes f7 and forks the queen and the h8 rook.} Kxf7
+          7.Bg6+ {The bishop sacrifice: the king has to leave the f7 square, and the d-file stays open.} Kxg6
+          8.Qxd8 {Queen for a knight and bishop, and White is clearly winning.}`,
+      },
+      {
+        name: '1.Nf3 first: Black kicks the knight with 5…h6 and steps away',
+        pgn: `1.Nf3 d5 2.e4 dxe4 3.Ng5 Nf6 4.d3 exd3 5.Bxd3 h6 6.Nxf7 Kxf7
+          7.Bg6+ Ke6 {Declining the bishop doesn't help: the d-file is still open.}
+          8.Qxd8 {The queen falls anyway, and White is a piece up with Black's king in the middle.}`,
+      },
+      {
+        name: '1.Nf3 first: Black plays 5…g6',
+        pgn: `1.Nf3 d5 2.e4 dxe4 3.Ng5 Nf6 4.d3 exd3 5.Bxd3 g6 {Also a kingside move that ignores the d-file.}
+          6.Nxf7 {Same idea.} Kxf7 7.Bxg6+ {The bishop takes with check and draws the h-pawn away.} hxg6
+          8.Qxd8 {Queen for a knight and bishop again.}`,
+      },
     ],
   }),
   // ---- As Black ----
