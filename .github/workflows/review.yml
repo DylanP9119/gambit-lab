@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
+      USERS: wormm7 # chess.com names; a lichess account is lichess:name. Keep src/Games.tsx AUTO_USERS the same.
       DIR: repos/${{ github.repository }}/contents
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
         run: |
           gh api "$DIR/reviews-2.json?ref=reviews" -H 'Accept: application/vnd.github.raw' > reviews-2.json
           gh api "$DIR/counters.json?ref=reviews" -H 'Accept: application/vnd.github.raw' > counters.json || echo '{}' > counters.json
-      - run: node scripts/review.ts wormm7 "$SF" reviews-2.json counters.json
+      - run: for u in $USERS; do node scripts/review.ts "$u" "$SF" reviews-2.json counters.json; done
       - name: Save reviews
         run: |
           for f in reviews-2.json counters.json; do

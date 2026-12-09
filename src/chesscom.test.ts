@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { needsWork, openingFamily, openingName, openingStats, toPlayed } from './chesscom.ts';
+import { fromLichess, needsWork, openingFamily, openingName, openingStats, toPlayed, type LichessGame } from './chesscom.ts';
 import { grade } from './game.ts';
 
 test('opening names come from the ECO url, without the moves', () => {
@@ -45,4 +45,18 @@ test('move grades', () => {
   assert.equal(g({ after: { cp: -5 } }), 'Excellent');
   assert.equal(g({ after: { cp: -40 } }), 'Good');
   assert.equal(g({ mover: 'b', before: { cp: 0 }, after: { cp: 40 } }), 'Good');
+});
+
+test('lichess games: your side, result, how it ended and the opening family', () => {
+  const g = (over: Partial<LichessGame>) =>
+    fromLichess({ id: 'abc', variant: 'standard', speed: 'blitz', lastMoveAt: 5, status: 'resign', pgn: '1. e4', players: { white: { user: { name: 'Me' }, rating: 1500 }, black: { aiLevel: 3 } }, winner: 'white', opening: { name: "Queen's Pawn Game: Chigorin Variation, Irish Gambit" }, ...over }, 'me');
+  const won = g({})!;
+  assert.deepEqual([won.color, won.result, won.how, won.opponent, won.url], ['w', 'win', 'win', 'Stockfish level 3', 'https://lichess.org/abc']);
+  assert.equal(won.opening, 'Queens Pawn Game Chigorin Variation Irish Gambit');
+  assert.equal(won.family, 'Queens Pawn Game');
+  const lost = g({ status: 'outoftime', winner: 'black' })!;
+  assert.deepEqual([lost.result, lost.how], ['loss', 'timeout']);
+  assert.equal(g({ status: 'draw', winner: undefined })!.result, 'draw');
+  assert.equal(g({ variant: 'chess960' }), null);
+  assert.equal(g({ status: 'aborted' }), null);
 });

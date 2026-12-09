@@ -1,12 +1,12 @@
 // Reviews a player's new chess.com games with native Stockfish and adds their accuracy to a JSON file, keyed like the
 // site's own store (colour|moves). Run on a schedule by .github/workflows/review.yml; My games reads the result.
 // Also saves each game's first opening slip (game.ts firstSlip) to a second file, for My games' Counter button.
-// Usage: node scripts/review.ts <chess.com username> <path to stockfish> <reviews.json> <counters.json>
+// Usage: node scripts/review.ts <chess.com username, or lichess:username> <path to stockfish> <reviews.json> <counters.json>
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
-import { fetchGames } from '../src/chesscom.ts';
+import { games as fetchSiteGames } from '../src/chesscom.ts';
 import { EVAL_DEPTH, REPORT_PLIES, firstSlip, parseGame, sideAccuracy, type Slip } from '../src/game.ts';
 import { CAP_MS, MULTI_PV } from '../src/engine.ts';
 import { parseInfo, type PvLine } from '../src/uci.ts';
@@ -48,7 +48,8 @@ await until('readyok');
 
 // Every game My games lists (last 3 months), newest first. At most PER_RUN a run: the backlog clears over a few runs.
 const PER_RUN = 40;
-const games = await fetchGames(user, 3);
+const [site, name] = user.startsWith('lichess:') ? (['lichess', user.slice(8)] as const) : (['chesscom', user] as const);
+const games = await fetchSiteGames(site, name, 3);
 let added = 0;
 for (const g of games) {
   let sans: string[];

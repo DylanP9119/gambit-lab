@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
-  fetchGames,
+  games as fetchSiteGames,
+  SITE_NAME,
+  type Site,
   needsWork,
   openingStats,
   type OpeningStat,
@@ -20,11 +22,14 @@ import { moveLabel } from "./pgn.ts";
 import { coachTips } from "./coach.ts";
 import type { Actions, Data } from "./store.ts";
 
-const USER_KEY = "gambit-lab-chesscom-user";
+const USER_KEY = "gambit-lab-chesscom-user"; // the name stays here whichever site it's on
+const SITE_KEY = "gambit-lab-games-site";
+const savedSite = (): Site => (localStorage.getItem(SITE_KEY) === "lichess" ? "lichess" : "chesscom");
 const MONTHS = 3;
 const RECENT = 30;
-// The account .github/workflows/review.yml reviews: its games never need a Review button.
-const AUTO_USER = "wormm7";
+// The accounts .github/workflows/review.yml reviews (site:name): their games never need a Review button.
+const AUTO_USERS = ["chesscom:wormm7"];
+const isAuto = () => AUTO_USERS.includes(`${savedSite()}:${localStorage.getItem(USER_KEY)?.toLowerCase()}`);
 // Written by .github/workflows/review.yml every 15 minutes, from GitHub's servers (no need to keep this page open).
 const REVIEWS_URL =
   "https://raw.githubusercontent.com/DylanP9119/gambit-lab/reviews/reviews-2.json";
@@ -35,19 +40,21 @@ const RECHECK_MS = 5 * 60_000; // look for new games this often while My games i
 // Your chess.com games: how you score in each opening, and a full review of any finished game.
 export function Games({ data, actions }: { data: Data | null; actions: Actions }) {
   const [user, setUser] = useState(() => localStorage.getItem(USER_KEY) ?? "");
+  const [site, setSite] = useState<Site>(savedSite);
   const [games, setGames] = useState<PlayedGame[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const ctrl = useRef<AbortController | null>(null);
 
-  async function load(name = user.trim()) {
+  async function load(name = user.trim(), from = site) {
     ctrl.current?.abort();
     const c = (ctrl.current = new AbortController());
     setError(null);
     setBusy(true);
     try {
-      const gs = await fetchGames(name, MONTHS, c.signal);
+      const gs = await fetchSiteGames(from, name, MONTHS, c.signal);
       localStorage.setItem(USER_KEY, name);
+      localStorage.setItem(SITE_KEY, from);
       setGames(gs);
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError((e as Error).message);
@@ -60,7 +67,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
     if (user) load();
     const t = setInterval(() => {
       const name = localStorage.getItem(USER_KEY); // the last name that loaded
-      if (name && !document.hidden) load(name);
+      if (name && !document.hidden) load(name, savedSite());
     }, RECHECK_MS);
     return () => {
       clearInterval(t);
@@ -82,7 +89,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
       <section className="left">
         <div className="titlebar">
           <div className="titles">
-            <span className="kicker">chess.com, last {MONTHS} months</span>
+            <span className="kicker">{SITE_NAME[site]}, last {MONTHS} months</span>
             <h1>My games</h1>
           </div>
         </div>
@@ -90,7 +97,14 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
         <form className="panel" onSubmit={submit}>
           <div className="form-row">
             <label>
-              chess.com username
+              Site
+              <select value={site} onChange={(e) => setSite(e.target.value as Site)}>
+                <option value="chesscom">chess.com</option>
+                <option value="lichess">lichess</option>
+              </select>
+            </label>
+            <label>
+              {SITE_NAME[site]} username
               <input
                 value={user}
                 onChange={(e) => setUser(e.target.value)}
@@ -220,14 +234,14 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
                   <br />
                   <span className="muted small">{g.opening}</span>
                 </span>
-                <ReviewLink g={g} auto={localStorage.getItem(USER_KEY)?.toLowerCase() === AUTO_USER} />
+                <ReviewLink g={g} auto={isAuto()} />
                 <Counter g={g} counters={counters} />
               </div>
             ))}
           </div>
         ) : (
           <p className="muted">
-            Enter your chess.com username to see your games. Only finished games
+            Enter your chess.com or lichess username to see your games. Only finished games
             are listed.
           </p>
         )}
