@@ -38,7 +38,7 @@ export function useSearch({ engine, engineState }: EngineProps, search: Search |
 export function engineStatus(state: EngineState | null, lines: PvLine[]): string {
   if (!state) return 'starting';
   if (state.status === 'loading') return `loading engine${state.loaded != null ? ` ${Math.round(state.loaded * 100)}%` : '…'}`;
-  return `depth ${lines[0]?.depth ?? 0} · ${MULTI_PV} lines · ${state.threads} thread${state.threads > 1 ? 's' : ''}`;
+  return `depth ${lines[0]?.depth ?? 0}, ${MULTI_PV} lines, ${state.threads} thread${state.threads > 1 ? 's' : ''}`;
 }
 
 export function dests(chess: Chess): Map<Key, Key[]> {

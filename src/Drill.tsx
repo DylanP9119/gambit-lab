@@ -345,7 +345,7 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
         <div className="titlebar">
           <div className="titles">
             <span className="kicker">
-              {onExit ? 'NO OPENING PICKED' : rep.eco + ' · ' + rep.name.toUpperCase()} · YOU PLAY {sideName(user).toUpperCase()}
+              {onExit ? 'No opening picked' : `${rep.eco ? `${rep.eco} ` : ''}${rep.name}`}, you play {sideName(user)}
             </span>
             <h1>{line.name}</h1>
           </div>
@@ -361,7 +361,7 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
               </select>
             )}
             {!onExit && <span className="muted small">
-              Line {idx + 1} of {rep.lines.length}{accuracy != null && ` · ${accuracy}% accuracy`}
+              Line {idx + 1} of {rep.lines.length}{accuracy != null && `, ${accuracy}% accuracy`}
             </span>}
           </div>
         </div>
@@ -415,7 +415,7 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
             <span className="card-title">{userTurn(ply) ? `Your move, ${sideName(user)}` : `${sideName(user === 'w' ? 'b' : 'w')} to move…`}</span>
             {good && (
               <p>
-                <span className="ok">Book move ✓ {good.label}</span>
+                <span className="ok">Book move: {good.label}</span>
                 {good.note && ` ${good.note}`}
               </p>
             )}
@@ -425,7 +425,7 @@ function DrillRep({ rep, data, actions, startLine, botFirst, onExit, ...enginePr
         )}
         {phase === 'done' && (
           <div className="card ready">
-            <span className="card-title">{mistakes === 0 ? 'Perfect line ✓' : `Line done with ${mistakes} mistake${mistakes > 1 ? 's' : ''}`}</span>
+            <span className="card-title">{mistakes === 0 ? 'Perfect line' : `Line done with ${mistakes} mistake${mistakes > 1 ? 's' : ''}`}</span>
             {good?.note && (
               <p>
                 <span className="ok">{good.label}</span> {good.note}
@@ -562,7 +562,7 @@ export function RepSelect({ data, actions }: { data: Data; actions: Actions }) {
 // Status card while playing on against the bot, and the result with a link to the full review.
 function FreePlay({ chess, botTurn, user, moves, onBack, backLabel, onUndo, canUndo }: { chess: Chess; botTurn: boolean; user: 'w' | 'b'; moves: string[]; onBack: () => void; backLabel: string; onUndo: () => void; canUndo: boolean }) {
   const over = chess.isGameOver();
-  const result = chess.isCheckmate() ? (chess.turn() === user ? 'Checkmate. The bot wins.' : 'Checkmate. You win! ✓') : 'Draw.';
+  const result = chess.isCheckmate() ? (chess.turn() === user ? 'Checkmate. The bot wins.' : 'Checkmate. You win!') : 'Draw.';
   const review = `#snap?pgn=${encodeURIComponent(movetext(moves))}&color=${user}`;
   return (
     <div className="card ready">

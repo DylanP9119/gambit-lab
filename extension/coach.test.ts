@@ -30,10 +30,10 @@ test('the gate opens for chess.com computer games only', () => {
 
 test('book moves, across every repertoire of your colour', () => {
   assert.equal(judge(white, []).text, 'Coach on. Your move.');
-  assert.match(judge(white, play('e4')).text, /^Book move ✓ · /); // both White repertoires start 1.e4
-  assert.equal(judge(white, play('e4 e5')).text, 'The bot stayed in book · Italian Game');
-  assert.equal(judge(white, play('e4 c5 Nf3')).text, 'Book move ✓ · Sicilian Najdorf: English Attack'); // the other White repertoire
-  assert.equal(judge(black, play('e4')).text, 'The bot stayed in book · Caro-Kann Defence');
+  assert.match(judge(white, play('e4')).text, /^Book move \(/); // both White repertoires start 1.e4
+  assert.equal(judge(white, play('e4 e5')).text, 'The bot stayed in book (Italian Game)');
+  assert.equal(judge(white, play('e4 c5 Nf3')).text, 'Book move (Sicilian Najdorf: English Attack)'); // the other White repertoire
+  assert.equal(judge(black, play('e4')).text, 'The bot stayed in book (Caro-Kann Defence)');
   assert.equal(judge(black, play('e4 c6')).tone, 'ok');
 });
 

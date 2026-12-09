@@ -129,7 +129,7 @@ export function Analysis(props: EngineProps) {
       <section className="left">
         <div className="titlebar">
           <div className="titles">
-            <span className="kicker">STOCKFISH 19 · {sideName(turn).toUpperCase()} TO MOVE</span>
+            <span className="kicker">Stockfish 19, {sideName(turn)} to move</span>
             <h1>{editing ? 'Set up a position' : 'Free analysis'}</h1>
           </div>
         </div>

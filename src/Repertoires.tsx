@@ -36,7 +36,7 @@ export function Repertoires({ data, actions }: { data: Data; actions: Actions })
       <section className="left">
         <div className="titlebar">
           <div className="titles">
-            <span className="kicker">SAVED IN THIS BROWSER</span>
+            <span className="kicker">Saved in this browser</span>
             <h1>Repertoires</h1>
           </div>
         </div>
@@ -178,12 +178,12 @@ function RepCard({ r, data, actions }: { r: Repertoire; data: Data; actions: Act
   return (
     <div key={r.id} className={`panel rep-card ${r.id === data.repId ? 'selected' : ''}`}>
       <span className="kicker">
-        {r.eco || '—'} · YOU PLAY {sideName(r.color).toUpperCase()}
-        {r.rank && ` · GAMBIT #${r.rank} · ${(r.games ?? 0).toLocaleString()} MASTER GAMES`}
+        {r.eco && `${r.eco} `}You play {sideName(r.color)}
+        {r.rank && `, gambit #${r.rank}, ${(r.games ?? 0).toLocaleString()} master games`}
       </span>
       <span className="panel-title">{r.name}</span>
       <span className="muted small">
-        {r.lines.length} lines · {acc}
+        {r.lines.length} lines, {acc}
       </span>
       <div className="controls">
         <a className="btn primary" href="#drill" onClick={() => actions.selectRep(r.id)}>

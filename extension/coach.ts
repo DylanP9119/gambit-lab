@@ -59,7 +59,7 @@ export function judge(book: Book, sans: string[]): Verdict {
   if (!sans.length) return { tone: 'ok', text: book.user === 'w' ? 'Coach on. Your move.' : "Coach on. Waiting for the bot's first move.", hint };
   // Repertoire name only: line names can spell out later moves.
   const name = closestRep(book.reps, sans)!.name;
-  const text = yours(sans.length - 1) ? `Book move ✓ · ${name}` : `The bot stayed in book · ${name}`;
+  const text = yours(sans.length - 1) ? `Book move (${name})` : `The bot stayed in book (${name})`;
   return next ? { tone: 'ok', text, hint } : { tone: 'ok', text: `${text}. That's the end of your prepared line.` };
 }
 

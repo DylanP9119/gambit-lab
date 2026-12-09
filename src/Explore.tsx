@@ -127,7 +127,7 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
         <div className="titlebar">
           <div className="titles">
             <span className="kicker">
-              {opening ? `${opening.eco} · ` : ''}MASTERS DATABASE{d ? ` · ${total.toLocaleString()} GAMES` : ''}
+              {opening ? `${opening.eco} ` : ''}Masters database{d ? `, ${total.toLocaleString()} games` : ''}
             </span>
             <h1>{opening?.name ?? (sans.length ? 'Explore tree' : 'Starting position')}</h1>
           </div>
@@ -195,7 +195,7 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
                       {repHere.has(m.san) && <span className="tag book">yours</span>}
                     </td>
                     <td className="mono">
-                      {m.games ? `${pct(m.games, total)}%` : '—'} <span className="muted small">{m.games ? m.games.toLocaleString() : ''}</span>
+                      {m.games ? `${pct(m.games, total)}%` : ''} <span className="muted small">{m.games ? m.games.toLocaleString() : ''}</span>
                     </td>
                     <td>
                       {m.games ? (
@@ -224,7 +224,7 @@ export function Explore({ data, actions, ...engineProps }: EngineProps & { data:
               {possible.slice(0, 12).map(({ rep: r, line: l, count, trap }) => (
                 <li key={r.id}>
                   <span>
-                    {r.name} {trap && <span className="tag trap">{trap.wins === 'a winning attack' ? 'winning attack' : `wins ${trap.wins}`}</span>} <span className="muted small">as {sideName(r.color)} · {count} line{count > 1 ? 's' : ''} · next</span>{' '}
+                    {r.name} {trap && <span className="tag trap">{trap.wins === 'a winning attack' ? 'winning attack' : `wins ${trap.wins}`}</span>} <span className="muted small">as {sideName(r.color)}, {count} line{count > 1 ? 's' : ''}, next</span>{' '}
                     <button type="button" className="move-btn mono" onClick={() => play(l.moves[sans.length])}>
                       {l.moves[sans.length]}
                     </button>

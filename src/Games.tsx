@@ -82,7 +82,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
       <section className="left">
         <div className="titlebar">
           <div className="titles">
-            <span className="kicker">CHESS.COM · LAST {MONTHS} MONTHS</span>
+            <span className="kicker">chess.com, last {MONTHS} months</span>
             <h1>My games</h1>
           </div>
         </div>
@@ -143,7 +143,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
             <div className="panel-head">
               <span className="panel-title">Your openings</span>
               <span className="mono muted small">
-                {games.length} games · score = wins + half the draws
+                {games.length} games. Score is wins plus half the draws
               </span>
             </div>
             {stats.length === 0 && (
@@ -162,7 +162,7 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
                     <span className="muted small">as {sideName(s.color)}</span>
                   </span>
                   <span className="mono small">
-                    {s.games} · +{s.win} ={s.draw} −{s.loss}
+                    {s.games} games, +{s.win} ={s.draw} −{s.loss}
                   </span>
                   <span
                     className={`tag ${s.score >= 55 ? "book" : s.score < 45 ? "bad" : "out"}`}
@@ -215,8 +215,8 @@ export function Games({ data, actions }: { data: Data | null; actions: Actions }
                   {g.result}
                 </span>
                 <span className="note">
-                  vs {g.opponent} ({g.opponentRating}) as {sideName(g.color)} ·{" "}
-                  {g.timeClass} · {new Date(g.end).toLocaleDateString()}
+                  vs {g.opponent} ({g.opponentRating}) as {sideName(g.color)},{" "}
+                  {g.timeClass}, {new Date(g.end).toLocaleDateString()}
                   <br />
                   <span className="muted small">{g.opening}</span>
                 </span>
@@ -379,7 +379,7 @@ function StudyLink({
         location.hash = "#drill";
       }}
     >
-      Study this →
+      Study this
     </button>
   );
 }

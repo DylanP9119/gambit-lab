@@ -38,7 +38,7 @@ root.innerHTML = `<style>
   .box[data-tone=ok] { border-left-color: #C6FF3D; } .box[data-tone=ok] .text { color: #C6FF3D; }
   .box[data-tone=warn] { border-left-color: #FF8A3D; } .box[data-tone=warn] .text { color: #FF8A3D; }
   .box[data-tone=off] .text { color: #AEB6C6; }
-  .title { cursor: move; user-select: none; touch-action: none; font: 600 11px/1.2 'Space Grotesk', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #AEB6C6; margin-bottom: 4px; }
+  .title { cursor: move; user-select: none; touch-action: none; font: 600 11px/1.2 'Space Grotesk', system-ui, sans-serif; color: #AEB6C6; margin-bottom: 4px; }
   .trap { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #3DD9FF1A; color: #3DD9FF; font-weight: 600; }
   .text { font-weight: 600; } .hint { margin-top: 4px; color: #E8ECF4; }
   select { margin-top: 8px; width: 100%; background: #0B0D12; color: #3DD9FF; border: 1px solid #222938; border-radius: 6px; padding: 5px 6px; font: 12px Inter, system-ui, sans-serif; }
@@ -49,7 +49,7 @@ root.innerHTML = `<style>
   [hidden] { display: none !important; }
 </style>
 <div class="box" data-tone="off">
-  <div class="title" title="Drag to move">Gambit Lab · Bot Coach</div>
+  <div class="title" title="Drag to move">Gambit Lab Bot Coach</div>
   <div class="text" role="status" aria-live="polite"></div>
   <div class="hint" hidden></div>
   <div class="trap" hidden></div>
@@ -107,7 +107,7 @@ function render(v: Verdict, gameOver: boolean, botGame: boolean, possible: Possi
   const picked = focus && !possible.some((p) => p.id === focus) ? stored.reps.find((r) => r.id === focus) : undefined;
   pick.hidden = !possible.length && !focus;
   pick.replaceChildren(
-    new Option(`${possible.length} opening${possible.length === 1 ? '' : 's'} still possible · checking your own`, ''),
+    new Option(`${possible.length} opening${possible.length === 1 ? '' : 's'} still possible, checking your own`, ''),
     ...possible.map((p) => new Option(`${p.name} (${p.lines} line${p.lines === 1 ? '' : 's'})`, p.id)),
     ...(picked ? [new Option(`${picked.name} (left it)`, picked.id)] : []),
   );

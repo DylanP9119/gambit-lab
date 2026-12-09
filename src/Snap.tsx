@@ -158,7 +158,7 @@ export function Snap(props: Props) {
             <path d="M8 5l1.5-2h5L16 5" />
           </svg>
           <span className="dropzone-title">{busy ? 'Reading the board…' : 'Drop a screenshot or click to upload'}</span>
-          <span className="dropzone-sub">PNG or JPG · or paste one with Ctrl+V · board is detected automatically</span>
+          <span className="dropzone-sub">PNG or JPG, or paste one with Ctrl+V. The board is found automatically.</span>
         </button>
         <input
           ref={fileRef}
@@ -246,7 +246,7 @@ function ShotBoard({ shot, onFix, children }: { shot: Shot; onFix: () => void; c
       <span className="mono muted small">
         {shot.checked
           ? 'Position checked by you'
-          : `Detected position · confidence ${Math.round(shot.detected.confidence * 100)}%${n ? ` · ${n} square${n > 1 ? 's' : ''} to check` : ''}`}
+          : `Detected position, confidence ${Math.round(shot.detected.confidence * 100)}%${n ? `, ${n} square${n > 1 ? 's' : ''} to check` : ''}`}
       </span>
       <div className="controls">
         <button type="button" className="btn small-btn" onClick={onFix}>
@@ -454,7 +454,7 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
           </div>
         )}
         <div className="report-summary">
-          <span className="kicker">{opening ? `${opening.eco} · ${opening.name.toUpperCase()}` : `${rep.eco} · ${rep.name.toUpperCase()}`}</span>
+          <span className="kicker">{opening ? `${opening.eco} ${opening.name}` : `${rep.eco ? `${rep.eco} ` : ''}${rep.name}`}</span>
           <span className="headline">{headline}</span>
           {exit && <ExitStory exit={exit} rep={rep} masters={masters.list} compare={compare} bestAt={bestAt} fens={fens} />}
           {masters.error && <p className="muted small">Masters database: {masters.error} Book status uses your repertoire only.</p>}
@@ -473,11 +473,11 @@ function GameReport({ rep, sans, shot, data, actions, onDrill, onFix, ...engineP
           {youAcc != null && (
             <p className="accuracy">
               Accuracy: <strong className="mono">you {youAcc.toFixed(1)}</strong>
-              {themAcc != null && <span className="mono muted"> · opponent {themAcc.toFixed(1)}</span>}
+              {themAcc != null && <span className="mono muted">, opponent {themAcc.toFixed(1)}</span>}
               <br />
               <span title="The rating of a typical player who plays with this accuracy (rough: one game is a small sample)">
                 Game rating: <strong className="mono">you ~{gameRating(youAcc)}</strong>
-                {themAcc != null && <span className="mono muted"> · opponent ~{gameRating(themAcc)}</span>}
+                {themAcc != null && <span className="mono muted">, opponent ~{gameRating(themAcc)}</span>}
               </span>
             </p>
           )}
@@ -580,7 +580,7 @@ function RetryMistakes({ rs, fens, misses, linesAt, grades }: { rs: Row[]; fens:
     <div className="panel retry">
       <div className="panel-head">
         <span className="panel-title">
-          Retry your mistakes · {k + 1} of {misses.length}
+          Retry your mistakes: {k + 1} of {misses.length}
         </span>
       </div>
       <div className="retry-body">
@@ -594,7 +594,7 @@ function RetryMistakes({ rs, fens, misses, linesAt, grades }: { rs: Row[]; fens:
           </p>
           {tried &&
             (tried.ok ? (
-              <p className="ok">✓ {tried.san} is the best move here.</p>
+              <p className="ok">{tried.san} is the best move here.</p>
             ) : (
               <p className="warn-text">{tried.san} isn't the best. Try again.</p>
             ))}
@@ -661,7 +661,7 @@ function ExitStory({
     out.push(...facts);
     const b = compare?.find((l) => l.pv[0] === uciOf(r.fenBefore, book));
     const y = compare?.find((l) => l.pv[0] === r.uci);
-    if (b && y) out.push(`Stockfish (depth ${Math.min(b.depth, y.depth)}): ${moveLabel(r.ply, book)} ${fmt(b, turn)} · ${label} ${fmt(y, turn)}.`);
+    if (b && y) out.push(`Stockfish (depth ${Math.min(b.depth, y.depth)}): ${moveLabel(r.ply, book)} ${fmt(b, turn)}, ${label} ${fmt(y, turn)}.`);
   } else {
     const n = r.masters ?? 0;
     out.push(n ? `${label} was played in only ${n} masters game${n > 1 ? 's' : ''}.` : `${label} isn't in the masters database.`);
@@ -695,7 +695,7 @@ function MoveRow({ r, rep, masters, grade: v, best }: { r: Row; rep: Repertoire;
     noteFor(rep, r.fenBefore, r.san),
     offRep && r.mine && `Your line: ${moveLabel(r.ply, r.repMoves![0])}.`,
     offRep && !r.mine && 'Not covered by your repertoire.',
-    r.masters ? `Masters: ${Math.round((100 * r.masters) / (total || 1))}% · ${r.masters.toLocaleString()} games.` : r.masters === 0 && 'Not in masters games.',
+    r.masters ? `Masters played it in ${r.masters.toLocaleString()} games (${Math.round((100 * r.masters) / (total || 1))}% of games here).` : r.masters === 0 && 'Not in masters games.',
     v && best && `Best was ${pvToSan(r.fenBefore, best.pv, 1)}.`,
   ].filter(Boolean);
   return (
@@ -726,7 +726,7 @@ function PositionReport({ shot, onFix, onTurn, ...engineProps }: Props & { shot:
           </button>
         </ShotBoard>
         <div className="report-summary">
-          <span className="kicker">{d?.opening ? `${d.opening.eco} · ${d.opening.name.toUpperCase()}` : 'POSITION ONLY'}</span>
+          <span className="kicker">{d?.opening ? `${d.opening.eco} ${d.opening.name}` : 'Position only'}</span>
           <span className="headline">Not on your repertoire lines</span>
           <p className="muted">
             This board isn't on any of your lines or within three moves of one, so the moves that led here are unknown. Paste the PGN for a
