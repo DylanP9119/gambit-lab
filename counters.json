@@ -561,5 +561,13 @@
   "best": "4.Qxd8+ Kxd8 5.Nxe5",
   "bestEval": "+2.39",
   "playedEval": "+1.43"
+ },
+ "b|e4 d5 Nc3 d4 Nd5 e6 Nf4 e5 Nd5 Nf6 Nxf6+ Qxf6 Qf3 Qxf3 Nxf3 Bg4 Nxe5 f6 Nxg4 Nc6 Bb5 O-O-O Bxc6 bxc6 d3 Be7 a4 h5 Nxf6 Bxf6 Ra3 Be7 Rb3 Rhf8 f3 Rf7 h3 Rdf8 g4 hxg4 fxg4 Rf3 c3 Rxd3 Rf1 Bh4+ Ke2 Re3+ Kd2 Rxf1 Kc2 Re2+ Kb1 Rxe4 cxd4 Rxd4 Kc2 Bg5 Bxg5 Rf2+ Bd2 Rxa4 Ra3 Rxa3 bxa3 Kd7 Kd1 Ke6 Ke1 Rxd2 Kxd2 Ke5 Ke2 Kf4 Kf2 g5 Kg2 c5 h4 Kxg4 hxg5 Kxg5 Kf2 Kf5 Ke2 Ke5 Kd2 Kd4 Kc2 c4 Kb2 c3+ Kc2 c5 a4 Kc4 a5 Kb5 Kxc3 Kxa5 Kc4 Kb6 Kc3 Kb5 Kd3 Kb4 Kc2 c4 Kd2 a5 Kc2 a4 Kd2 c3+ Kc2 a3 Kb1 Kb3 Kc1 a2 Kd1 c2+ Kc1 a1=Q+ Kd2 c1=Q+ Kd3 Qac3+ Ke4 Q1e1+ Kd5 Qee5#": {
+  "ply": 9,
+  "played": "Nf6",
+  "verdict": "Blunder",
+  "best": "5…c6 6.Nf3 cxd5",
+  "bestEval": "−6.30",
+  "playedEval": "−0.70"
  }
 }
