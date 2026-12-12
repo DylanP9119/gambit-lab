@@ -601,5 +601,21 @@
   "best": "7.Bb5 Ne7 8.O-O",
   "bestEval": "+2.20",
   "playedEval": "+0.82"
+ },
+ "b|e4 e5 Nf3 Nf6 Bc4 Nxe4 Nxe5 Nxf2 Kxf2 Qf6+ Nf3 Qd4+": {
+  "ply": 7,
+  "played": "Nxf2",
+  "verdict": "Blunder",
+  "best": "4…d5 5.Be2 Bd6",
+  "bestEval": "−0.48",
+  "playedEval": "+9.15"
+ },
+ "b|d4 d5 c4 Nf6 Nc3 dxc4 e3 Nc6 Bxc4 Be6 Bxe6 fxe6 Nge2 e5 O-O exd4 exd4 Nxd4 Nxd4 e5 Qa4+ c6 Ne6 Qe7 Nxf8 Qxf8 Rd1 b5 Nxb5 cxb5 Qxb5+ Nd7 Qxd7#": {
+  "ply": 9,
+  "played": "Be6",
+  "verdict": "Blunder",
+  "best": "5…e5 6.Nf3 exd4",
+  "bestEval": "+0.20",
+  "playedEval": "+2.94"
  }
 }
