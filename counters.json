@@ -617,5 +617,21 @@
   "best": "5…e5 6.Nf3 exd4",
   "bestEval": "+0.20",
   "playedEval": "+2.94"
+ },
+ "w|e4 Nf6 Nc3 e6 Nf3 Bb4 a3 Bxc3 dxc3 Nxe4 Bd3 Nc5 b4 Nxd3+ cxd3 Qf6 Bb2 b6 O-O Bb7 Qd2 d6 c4 Qg6 Nh4 Qg4 g3 O-O Qc3 e5 d4 Nd7 Rae1 exd4 Qxd4 Ne5 Rxe5 Qxd4 Bxd4 dxe5 Bxe5 c6 Rd1 a5 Nf5 axb4 Bxg7 Rfe8 axb4 Ra4 Nd6 Re7 Bf6 Rd7 Nxb7 Rxb7 Rd8#": {
+  "ply": 2,
+  "played": "Nc3",
+  "verdict": "Inaccuracy",
+  "best": "2.e5 Nd5 3.d4",
+  "bestEval": "+0.77",
+  "playedEval": "+0.14"
+ },
+ "b|g3 d5 Bg2 Nf6 b3 b6 Bb2 Bb7 c4 e6 d3 Bc5 d4 Bd6 f3 O-O e4 dxe4 fxe4 Bb4+ Nc3 Bxe4 Bxe4 Nxe4 Qf3 Qxd4 Ne2 Qd2+ Kf1 Qxb2 Rc1 Nd2+ Kf2 Nxf3 Kxf3 Bxc3 Rxc3 Qxa2 Rhc1 Rd8 R1c2 Qb1 Rc1 Qf5+ Kg2 Rd2 Rf1 Rxe2+ Kg1 Qc5+ Kh1 Rf2 Rd1 g6 Rd8+ Kg7 Rc1 Re2 Rcd1 Qc6+ Kg1 Qc5+ Kf1 Qf2#": {
+  "ply": 5,
+  "played": "b6",
+  "verdict": "Inaccuracy",
+  "best": "3…e5 4.d3 Bd6",
+  "bestEval": "−0.60",
+  "playedEval": "+0.29"
  }
 }
