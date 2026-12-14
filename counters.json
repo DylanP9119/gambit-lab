@@ -690,5 +690,29 @@
   "best": "2.Nf3 Nc6 3.Bb5",
   "bestEval": "+0.16",
   "playedEval": "−0.48"
+ },
+ "b|e3 d5 Nc3 Nf6 Qf3 e5 Bc4 Be6 Bb5+ c6 Bd3 Bd6 e4 O-O": {
+  "ply": 7,
+  "played": "Be6",
+  "verdict": "Blunder",
+  "best": "4…dxc4 5.Qe2 Be6",
+  "bestEval": "−8.13",
+  "playedEval": "−1.37"
+ },
+ "w|e4 d5 e5 Bf5 d4 Nc6 c3": {
+  "ply": 2,
+  "played": "e5",
+  "verdict": "Inaccuracy",
+  "best": "2.exd5 Nf6 3.d4",
+  "bestEval": "+0.67",
+  "playedEval": "−0.11"
+ },
+ "b|e4 d5 exd5 Qxd5 Nc3 Qe6+ Qe2 Qxe2+ Bxe2 Nc6 Nf3 e5 O-O e4 Nxe4 Bf5 d3 Bc5 Re1 Nd4 Be3 O-O-O Bxd4 Bxd4 Nxd4 Rxd4 c3 Rd7 h3 Ne7 Nc5 Rd6 Bf3 Nc6 Re3 Rxd3 Rxd3 Bxd3 Nxd3 Rd8 Nb4 Nxb4 cxb4 Rd2 Rb1 b6 a3 c6 Kf1 Kb7 Ke1 Rd6 b3 Ka6 Rb2 b5 Be4 Re6 f3 f5 Ke2 fxe4 fxe4 Rxe4+ Kd3 Rh4 Rc2 Rh6 a4 bxa4 bxa4 Kb6 Rc5 Rd6+ Kc4 Kc7 a5 Rg6 g4 Rh6 Rh5 Rxh5 gxh5": {
+  "ply": 13,
+  "played": "e4",
+  "verdict": "Mistake",
+  "best": "7…Bd7 8.Bc4 f6",
+  "bestEval": "+0.04",
+  "playedEval": "+2.33"
  }
 }
