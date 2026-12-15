@@ -763,5 +763,13 @@
   "best": "4.c3 Bg7 5.h4",
   "bestEval": "+1.73",
   "playedEval": "+0.69"
+ },
+ "w|e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nh6 Ng5 Be7 Nxf7 Nxf7 O-O O-O Re1 Bc5 e5 Nxe5 Bxf7+ Rxf7 Rxe5 d6 Rd5 Be6 Rg5 d3 Qxd3 h6 Rxc5 Qf6 Rc3 Qxf2+ Kh1 Qe1+ Qf1 Qxf1#": {
+  "ply": 8,
+  "played": "Ng5",
+  "verdict": "Mistake",
+  "best": "5.c3 dxc3 6.Nxc3",
+  "bestEval": "+1.02",
+  "playedEval": "−0.25"
  }
 }
