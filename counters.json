@@ -771,5 +771,6 @@
   "best": "5.c3 dxc3 6.Nxc3",
   "bestEval": "+1.02",
   "playedEval": "−0.25"
- }
+ },
+ "w|e4 g6 Nf3 Bg7 d4 Nf6 e5 Nh5 g4 O-O gxh5 gxh5 Ng5 f6 Nxh7 Kxh7 Bd3+ Kg8 Qxh5 Rf7 Qh7+ Kf8 Bh6 Bxh6 Qxh6+ Ke8 Qh8+ Rf8 Qh5+ Rf7 Rg1 d6 Rg8+ Kd7 Bb5+ Ke6 Bc4+ Kd7 Bxf7 Qxg8 Bxg8 Kc6 Qf3+ Kd7 d5 b6 Be6+ Kd8 Qg4 Bxe6 dxe6 Nc6 exf6 Ne5 Qg8#": null
 }
