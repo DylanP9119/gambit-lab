@@ -788,5 +788,6 @@
   "best": "5.dxe5 dxe5 6.Qxd8+",
   "bestEval": "+3.89",
   "playedEval": "+0.60"
- }
+ },
+ "b|e4 d5 e5 Nc6 d4 f6 exf6 Nxf6 Nf3 e6": null
 }
