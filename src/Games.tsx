@@ -28,7 +28,7 @@ const savedSite = (): Site => (localStorage.getItem(SITE_KEY) === "lichess" ? "l
 const MONTHS = 3;
 const RECENT = 30;
 // The accounts .github/workflows/review.yml reviews (site:name): their games never need a Review button.
-const AUTO_USERS = ["chesscom:wormm7"];
+const AUTO_USERS = ["chesscom:wormm7", "lichess:wormm7"];
 const isAuto = () => AUTO_USERS.includes(`${savedSite()}:${localStorage.getItem(USER_KEY)?.toLowerCase()}`);
 // Written by .github/workflows/review.yml every 15 minutes, from GitHub's servers (no need to keep this page open).
 const REVIEWS_URL =
