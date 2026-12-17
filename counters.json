@@ -854,5 +854,21 @@
   "best": "1…e5 2.Nf3 Nc6",
   "bestEval": "+0.28",
   "playedEval": "+0.84"
+ },
+ "w|e4 d5 exd5 Qxd5 Nc3 Qd8 Nf3 Nf6 d4 Nc6 d5 Nb4 a3 Nbxd5 Bc4 Nxc3 bxc3 Qxd1+ Kxd1 e6 Ng5 h6 Nf3 Ne4 Ke2 Nxc3+ Ke3 Bc5+ Nd4 Bxd4+ Kxd4 Ne2+ Bxe2 O-O Bf4 Rd8+ Ke3 c6 Rad1 Rd5 Bc4 Rxd1 Rxd1 Kh7 Rd8 b5 Bd3+ g6 h4 h5 g4 hxg4 h5 Kg7 hxg6 fxg6 Be4 e5 Bxe5+ Kh6 Bxc6": {
+  "ply": 12,
+  "played": "a3",
+  "verdict": "Mistake",
+  "best": "7.Bc4 e6 8.dxe6",
+  "bestEval": "+0.71",
+  "playedEval": "−0.85"
+ },
+ "w|e4 c6 Nf3 d5 e5 Bf5 d4 e6 Nc3 c5 Bd3 Bxd3 Qxd3 Ne7 Qb5+ Nbc6 Qxb7 Rb8 Qa6 c4 Bg5 Rb6 Bxe7 Bxe7 Qa4 a5 Nb5 Bb4+ c3 Rxb5 Qxb5 a4 Qxc6+ Qd7 Qa8+ Qd8 Qxa4+ Qd7 Qxb4": {
+  "ply": 20,
+  "played": "Bg5",
+  "verdict": "Blunder",
+  "best": "11.Nb5 Rg8 12.Nd6+",
+  "bestEval": "+1.52",
+  "playedEval": "−1.30"
  }
 }
