@@ -974,5 +974,13 @@
   "best": "6…Bd6 7.Be4 Nge7",
   "bestEval": "+0.18",
   "playedEval": "+2.41"
+ },
+ "w|e4 Nf6 Nc3 d6 Nf3 g6 Bc4 Bg7 Ng5 O-O Nxf7 Rxf7 Bxf7+ Kxf7 d4 b6 O-O Nbd7 Re1 Bb7 e5 dxe5 dxe5 Nh5": {
+  "ply": 2,
+  "played": "Nc3",
+  "verdict": "Inaccuracy",
+  "best": "2.e5 Nd5 3.c4",
+  "bestEval": "+0.70",
+  "playedEval": "+0.11"
  }
 }
