@@ -966,5 +966,13 @@
   "best": "4.d4 c6 5.h4",
   "bestEval": "+0.70",
   "playedEval": "−0.13"
+ },
+ "b|e4 d5 exd5 Qxd5 Nc3 Qd8 Bd3 Nc6 Nf3 e5 O-O Qe7 Nd5 Qe6 Nxc7+ Kd7 Nxe6 Kxe6 Ng5+ Kf6 Ne4+ Ke6 Bc4+ Ke7 Qf3 Be6 Bxe6 Kxe6 Qg4+ Ke7 b3 Nh6 Ba3+ Ke8 Qf3 Bxa3 Rfe1 Nd4 Qc3 Rc8 Qxc8+ Ke7 Qxb7+ Ke6 Qa6+ Kf5 Qxa3 Nxc2 Re2 Nxa3 Nd6+ Kf6 f4 Nc2 fxe5+ Ke6 Nc4 Nxa1 a4 Rd8 h3 Nc2 Na5 Nd4 Re4 Kd5 Rh4 Nhf5 Nb7 Kxe5": {
+  "ply": 11,
+  "played": "Qe7",
+  "verdict": "Mistake",
+  "best": "6…Bd6 7.Be4 Nge7",
+  "bestEval": "+0.18",
+  "playedEval": "+2.41"
  }
 }
