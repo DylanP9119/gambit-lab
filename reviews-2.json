@@ -169,5 +169,7 @@
  "w|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 O-O Bg4 Re1 Nf6 d4 exd4 cxd4 Bxd4 h3 Bxf3 gxf3 Be5 f4 Bxf4 Bxf4 O-O Nc3 Nh5 Qxh5": 75.1,
  "b|e4 d5 Nf3 dxe4 Ne5 Nc6 Qh5 Nxe5 Qxe5 Nf6 d3 g6 dxe4 Bg7 Bg5 Nxe4 Qxe4 Bxb2 Nd2 Bxa1 Bh6 Bf5 Qh4 e6 Bd3 Qxh4 Bxf5 Qxh6": 55,
  "w|e4 d5 e5 e6 Nf3 Nc6 d4 Bd7 Nc3 a6 a3 Be7 Bd3 h6 O-O f6 Re1 fxe5 dxe5 Bc5 Bg6+ Ke7 Nxd5+ Kf8 Re4 Nge7 Nxe7 Bxe7 Bf4 Bg5 Qd2 Bxf4 Rxf4+ Ke7 Nd4 b6 Nxc6+ Bxc6 Qxd8+ Raxd8 Rf7+ Ke8 Rxc7+ Kf8 Rf7+ Ke8 Rc7+ Kf8 Rxc6 Rd2 Re1 Ke7": 78.2,
- "b|b3 d5 Bb2 Nf6 d3 g6 Nd2 Bg7 g3 O-O Rb1 Re8 Bg2 e5 e4 Be6 f3 d4 Ne2 Nc6 O-O Re7 Nc4 Bxc4 dxc4 Qe8 c3 Rd8 Qc2 d3 Qd2 dxe2 Qxe2 Red7 Rbd1 Rxd1 Rxd1 Rxd1+ Qxd1 Bf8 b4 a5 a3 axb4 axb4 Bd6 c5 Be7 c4 Qd8 Qa4 Qd1+ Bf1 Qxa4": 74.5
+ "b|b3 d5 Bb2 Nf6 d3 g6 Nd2 Bg7 g3 O-O Rb1 Re8 Bg2 e5 e4 Be6 f3 d4 Ne2 Nc6 O-O Re7 Nc4 Bxc4 dxc4 Qe8 c3 Rd8 Qc2 d3 Qd2 dxe2 Qxe2 Red7 Rbd1 Rxd1 Rxd1 Rxd1+ Qxd1 Bf8 b4 a5 a3 axb4 axb4 Bd6 c5 Be7 c4 Qd8 Qa4 Qd1+ Bf1 Qxa4": 74.5,
+ "w|e4 d5 e5 d4 Nf3 Nc6 c3 Qd5 cxd4 Nxd4 d3 Nxf3+ Qxf3 Qxe5+ Be2 Nf6 O-O c6 h3 e6 Re1 Qd4 Be3 Qxb2 Nd2 Bb4 Rab1 Qa3 Nc4 Qc3 Bd2 Qd4 Bxb4 Nd5 Nd2 Nxb4 Rxb4 Qxb4 Rb1 Qxd2 Qg3 O-O Kf1 b5 d4 Ba6 Bd3 Rad8 Qh4 Qxd3+ Ke1 Qxb1+ Ke2 b4+ Kf3 Qd3+": 66,
+ "b|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 e6 Bd2 Bb4 a3 Bxc3 Bxc3 Qg5 Qe2 f6 Nf3 Qg6 Qd3 Qxd3 Bxd3 e5 O-O-O Bg4 Be2 Nc6 dxe5 f5 h3 Bxf3 Bxf3 Nge7 e6 O-O Bd5 Nxd5 Rxd5 Rad8 Rxd8 Rxd8 Re1 Re8 b4 Kf8 b5 Nd8 Bb4+ Kg8 g4 Rxe6 Rxe6 Nxe6 gxf5 Nd4 c4 Kf7 Kd2 Kf6 Kd3 Nf3 Ke4 Ng5+ Kf4 h6 Bc3+ Kf7 h4 Nh3+ Ke5 Nxf2 Bb4 Ng4+ Kf4 Nf6 c5 Nd7 a4 b6 c6 Nc5 Bxc5 bxc5 a5 c4 Ke3 Kf6 b6 cxb6 axb6 axb6 c7 c3 c8=Q c2 Qxc2 Ke5 Qc6 Kxf5 Qxb6 Kg4 Qb4+ Kh5 Kf3": 65.9
 }
