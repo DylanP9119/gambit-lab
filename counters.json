@@ -1263,5 +1263,29 @@
   "best": "2.d4 d5 3.e5",
   "bestEval": "+0.50",
   "playedEval": "−0.15"
+ },
+ "b|d4 d5 Bf4 Nc6 e3 e6 Nf3 h6 c3 g5 Bg3 f5 Ne5 Nxe5 Bxe5 Nf6 Qa4+ c6 Nd2 Bd6 Bxd6 Qxd6 O-O-O b5 Qb3 a5 Qc2 b4 a3 bxa3 b3 a4 b4 c5 dxc5 Qc6 Qa2 Ne4 Nf3 Nxc3 Qxa3 Nxd1 Kxd1 Bd7 Ne5 Qc7 Ke2 Qxe5 g3 d4 Bg2 Rb8 Rd1 dxe3 Qxe3 Qxe3+ fxe3 Rxb4 Rd6 Ke7 Ra6 Rb2+ Kf3 Rhb8 Ra7 R2b5 c6 R5b6 c7 Rc8 Kf2 Rb2+ Kf3 Bc6+ e4 Bxe4+ Ke3 Bxg2 Ra8 Rxa8": {
+  "ply": 23,
+  "played": "b5",
+  "verdict": "Inaccuracy",
+  "best": "12…Ng4 13.Qc2 Nxf2",
+  "bestEval": "−0.42",
+  "playedEval": "+0.20"
+ },
+ "w|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 O-O Bg4 Re1 Nf6 d4 exd4 cxd4 Bxd4 h3 Bxf3 gxf3 Be5 f4 Bxf4 Bxf4 O-O Nc3 Nh5 Qxh5": {
+  "ply": 12,
+  "played": "d4",
+  "verdict": "Mistake",
+  "best": "7.h3 Bh5 8.d3",
+  "bestEval": "+0.49",
+  "playedEval": "−0.71"
+ },
+ "b|e4 d5 Nf3 dxe4 Ne5 Nc6 Qh5 Nxe5 Qxe5 Nf6 d3 g6 dxe4 Bg7 Bg5 Nxe4 Qxe4 Bxb2 Nd2 Bxa1 Bh6 Bf5 Qh4 e6 Bd3 Qxh4 Bxf5 Qxh6": {
+  "ply": 5,
+  "played": "Nc6",
+  "verdict": "Inaccuracy",
+  "best": "3…Qd4 4.Nc4 Nc6",
+  "bestEval": "−1.26",
+  "playedEval": "−0.33"
  }
 }
