@@ -1545,5 +1545,53 @@
   "best": "2.Nf3 Nc6 3.Bb5",
   "bestEval": "+0.22",
   "playedEval": "−0.60"
+ },
+ "w|e4 e5 Nf3 d6 Bc4 Nf6 Ng5 Be7 Nxf7 Qd7 Nxh8 b5 Bb3 Nxe4 Qe2 Nc5 Nc3 Nxb3 axb3 Bb7 Qf1 b4 Na2 Ba6 Qg1 Qg4 f3 Qh4+ g3 Qh5 g4 Qf7 Nxf7 Kxf7 d3 Nc6 Bd2 d5 c3 bxc3 Bxc3 Nd4 Bxd4 exd4 Qxd4 Bb7 O-O-O c5 Qf4+ Bf6 g5": {
+  "ply": 6,
+  "played": "Ng5",
+  "verdict": "Inaccuracy",
+  "best": "4.Nc3 Be7 5.d4",
+  "bestEval": "+0.42",
+  "playedEval": "−0.13"
+ },
+ "b|e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 e6 d4 Nc6 Bd2 e5 d5 Nb4 Nxe5 Nxd5 Ne4 Nc3 Nxc3 Qxe5+ Be3 Bc5 Nb5 Bxe3 fxe3 Qxe3+ Qe2 Qe7 Nxc7+ Kf8 Nxa8 Bg4 Qxe7+ Kxe7 Nc7 Nf6 Bc4 Be6 Nxe6 Nd7 Ng5 Rg8 Bxf7 Rf8 Bb3 Nf6 O-O-O h6 Nf3 Ng4 Rd4": {
+  "ply": 11,
+  "played": "e5",
+  "verdict": "Mistake",
+  "best": "6…a6 7.Bc4 b5",
+  "bestEval": "+1.59",
+  "playedEval": "+4.45"
+ },
+ "b|d4 d5 Bf4 Nc6 Nf3 Bg4 e3 Bxf3 Qxf3 f6 Bd3 e5 dxe5 fxe5 Bg3 e4 Qh5+ g6 Qg4 exd3 cxd3 Nf6 d4 Nxg4": {
+  "ply": 9,
+  "played": "f6",
+  "verdict": "Inaccuracy",
+  "best": "5…e6 6.c4 Bb4+",
+  "bestEval": "+0.79",
+  "playedEval": "+1.82"
+ },
+ "b|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 e6 Nf3 Bb4 Bd2 Nc6 Ne4 Bxd2+ Nexd2 Qb5 Bxb5": {
+  "ply": 7,
+  "played": "e6",
+  "verdict": "Inaccuracy",
+  "best": "4…Nf6 5.Nf3 Bf5",
+  "bestEval": "+0.74",
+  "playedEval": "+1.49"
+ },
+ "w|e4 e5 Nf3 Nc6 Bc4 Nf6 c3 Bc5 d4 exd4 cxd4 Bb6 d5 Ne5 Nxe5 d6 Nd3 Nxe4 O-O Qf6 Nc3 Bxf2+ Nxf2 Nxf2 Rxf2 Qd4 Qxd4": {
+  "ply": 6,
+  "played": "c3",
+  "verdict": "Mistake",
+  "best": "4.Ng5 d5 5.exd5",
+  "bestEval": "+0.42",
+  "playedEval": "−0.83"
+ },
+ "b|d4 d5 Bf4 a6 Nf3 h6 e3 Nf6 Bd3 Nc6 c3 e6 O-O b6 Nbd2 Bb7 Ne5 Nxe5 Bxe5 Bd6 Bxd6 Qxd6 Qc2 O-O-O b4 h5 a4 h4 a5 bxa5 bxa5 h3 g3 Ng4 Qb2 Qc6 Rab1 Rh6 c4 f5 cxd5 exd5 Bxf5+ Kb8 Bxg4 Qd6 Qxb7#": {
+  "ply": 23,
+  "played": "O-O-O",
+  "verdict": "Mistake",
+  "best": "12…c5 13.Nf3 Nd7",
+  "bestEval": "−0.01",
+  "playedEval": "+1.20"
  }
 }
