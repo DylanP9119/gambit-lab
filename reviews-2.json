@@ -201,5 +201,11 @@
  "w|e4 e5 Nf3 d6 d4 exd4 Nxd4 a6 Nc3 g6 h4 Bg7 Bg5 f6 Bf4 Qe7 Qe2 Bd7 h5 Nc6 Nxc6 Bxc6 hxg6 h6 Qd3 O-O-O O-O-O d5": 71.7,
  "b|d4 d5 e4 dxe4 f3 exf3 Nxf3 Nf6 Bc4 h6 O-O Be6 d5 Bxd5 Bxd5 Nxd5 Nc3 Nxc3 Qxd8+ Kxd8 bxc3 e6 Rd1+ Nd7 Ne5 Bd6 Nxf7+ Ke7 Nxh8 Rxh8 Rf1 Rf8 Rxf8 Nxf8 Be3 Be5 c4 Bxa1": 58.5,
  "b|d4 d5 Nc3 Nf6 Bg5 h6 Bxf6 gxf6 Qd3 Rg8 e3 f5 g3 Nc6 Bg2 e6 Nge2 Nb4 Qd2 Qe7 a3 Na6 Nf4 Qd6 O-O Qb6 b4 Bd7 Nd3 Bb5 Rfd1 Bxd3 Qxd3 O-O-O f3 Bd6 e4 c5 dxc5 dxe4 fxe4 Qc7 cxd6 Rxd6 Qf3 Rxd1+ Rxd1 Rd8 Rxd8+ Qxd8 Qd3 Qxd3 cxd3 b5 Nxb5 Nc7 Nxa7+ Kb7 Nb5 Nxb5 exf5+ Kc7 fxe6 fxe6 a4 Nd4 b5 Kb6 h4 Ka5 Kh2 Kxa4 b6 Nc6 b7 Kb5 Bxc6+ Kxc6 b8=N+ Kb7 Nd7 Kc6 Nf6 Kc5 Ng8 Kd4 Nxh6 Kxd3 Ng4 e5 Kh3 Ke4 Nf2+ Kf5 Nd3 Ke4 Nxe5 Kxe5 Kg4 Kf6 h5 Kg7 Kh4 Kh6 g4 Kh7 g5 Kg7 Kg4 Kh7 Kf5 Kg7 h6+ Kh7 Kg4 Kg6 Kf4 Kh5 Kf5 Kh4 h7 Kh5 h8=Q#": 75.8,
- "w|e4 e5 b3 d5 exd5 Qxd5 Bb2 Nc6 Bc4 Qxg2 Qf3 Qxf3 Nxf3 Bd6 Ng5 Be6 Bxe6 fxe6 Nxe6 Nb4 O-O Nxc2 Nxc7+ Bxc7 Re1 Ne7 Na3 Nxa1 Bxa1 Nc6 Nc4 O-O Nxe5 Rae8 f4 Rxf4 Nd7 Rxe1+ Kg2 Rxa1": 69.7
+ "w|e4 e5 b3 d5 exd5 Qxd5 Bb2 Nc6 Bc4 Qxg2 Qf3 Qxf3 Nxf3 Bd6 Ng5 Be6 Bxe6 fxe6 Nxe6 Nb4 O-O Nxc2 Nxc7+ Bxc7 Re1 Ne7 Na3 Nxa1 Bxa1 Nc6 Nc4 O-O Nxe5 Rae8 f4 Rxf4 Nd7 Rxe1+ Kg2 Rxa1": 69.7,
+ "w|e4 e5 Nf3 d6 Bc4 Nf6 Ng5 Be7 Nxf7 Qd7 Nxh8 b5 Bb3 Nxe4 Qe2 Nc5 Nc3 Nxb3 axb3 Bb7 Qf1 b4 Na2 Ba6 Qg1 Qg4 f3 Qh4+ g3 Qh5 g4 Qf7 Nxf7 Kxf7 d3 Nc6 Bd2 d5 c3 bxc3 Bxc3 Nd4 Bxd4 exd4 Qxd4 Bb7 O-O-O c5 Qf4+ Bf6 g5": 76.9,
+ "b|e4 d5 exd5 Qxd5 Nc3 Qa5 Nf3 e6 d4 Nc6 Bd2 e5 d5 Nb4 Nxe5 Nxd5 Ne4 Nc3 Nxc3 Qxe5+ Be3 Bc5 Nb5 Bxe3 fxe3 Qxe3+ Qe2 Qe7 Nxc7+ Kf8 Nxa8 Bg4 Qxe7+ Kxe7 Nc7 Nf6 Bc4 Be6 Nxe6 Nd7 Ng5 Rg8 Bxf7 Rf8 Bb3 Nf6 O-O-O h6 Nf3 Ng4 Rd4": 65,
+ "b|d4 d5 Bf4 Nc6 Nf3 Bg4 e3 Bxf3 Qxf3 f6 Bd3 e5 dxe5 fxe5 Bg3 e4 Qh5+ g6 Qg4 exd3 cxd3 Nf6 d4 Nxg4": 83.2,
+ "b|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 e6 Nf3 Bb4 Bd2 Nc6 Ne4 Bxd2+ Nexd2 Qb5 Bxb5": 52.6,
+ "w|e4 e5 Nf3 Nc6 Bc4 Nf6 c3 Bc5 d4 exd4 cxd4 Bb6 d5 Ne5 Nxe5 d6 Nd3 Nxe4 O-O Qf6 Nc3 Bxf2+ Nxf2 Nxf2 Rxf2 Qd4 Qxd4": 88.2,
+ "b|d4 d5 Bf4 a6 Nf3 h6 e3 Nf6 Bd3 Nc6 c3 e6 O-O b6 Nbd2 Bb7 Ne5 Nxe5 Bxe5 Bd6 Bxd6 Qxd6 Qc2 O-O-O b4 h5 a4 h4 a5 bxa5 bxa5 h3 g3 Ng4 Qb2 Qc6 Rab1 Rh6 c4 f5 cxd5 exd5 Bxf5+ Kb8 Bxg4 Qd6 Qxb7#": 73.6
 }
